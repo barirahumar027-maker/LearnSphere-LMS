@@ -79,6 +79,42 @@ const getAllCourses = async (req, res) => {
     }
 };
 
+// GET INSTRUCTOR'S OWN COURSES
+const getMyCourses = async (req, res) => {
+    try {
+        const user = await User.findById(req.userId);
+
+        if (!user || !["instructor", "admin"].includes(user.role)) {
+            return res.status(403).json({
+                success: false,
+                message: "Only instructors can access their courses"
+            });
+        }
+
+        const filter = user.role === "admin"
+            ? {}
+            : { instructor: req.userId };
+
+        const courses = await Course.find(filter)
+            .populate("instructor", "fullName email")
+            .sort({ createdAt: -1 });
+
+        return res.status(200).json({
+            success: true,
+            totalCourses: courses.length,
+            courses
+        });
+
+    } catch (error) {
+        console.error("Get My Courses Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to load your courses"
+        });
+    }
+};
+
 // GET SINGLE COURSE
 const getCourseById = async (req, res) => {
     try {
@@ -142,7 +178,7 @@ const updateCourse = async (req, res) => {
             "isPublished"
         ];
 
-        allowedFields.forEach((field) => {
+        allowedFields.forEach(field => {
             if (req.body[field] !== undefined) {
                 course[field] = req.body[field];
             }
@@ -208,9 +244,11 @@ const deleteCourse = async (req, res) => {
     }
 };
 
+// EXPORT ALL CONTROLLERS
 module.exports = {
     createCourse,
     getAllCourses,
+    getMyCourses,
     getCourseById,
     updateCourse,
     deleteCourse

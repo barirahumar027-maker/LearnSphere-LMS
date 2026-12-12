@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manage Students | LearnSphere LMS</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Outfit", sans-serif;
+        background: #f5f6fc;
+        color: #20243a;
+      }
+
+      .sidebar {
+        width: 250px;
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+        background: #171a35;
+        padding: 28px 18px;
+        color: white;
+      }
+
+      .brand {
+        font-size: 23px;
+        font-weight: 800;
+        margin-bottom: 45px;
+        padding-left: 10px;
+      }
+
+      .brand span {
+        color: #a78bfa;
+      }
+
+      .nav-link {
+        color: #b8bad0;
+        padding: 13px 15px;
+        border-radius: 10px;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        transition: 0.2s;
+      }
+
+      .nav-link:hover,
+      .nav-link.active {
+        background: #393b62;
+        color: white;
+      }
+
+      .nav-link i {
+        font-size: 18px;
+      }
+
+      .main-content {
+        margin-left: 250px;
+        padding: 35px;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        gap: 15px;
+      }
+
+      .topbar h2 {
+        font-weight: 700;
+        font-size: 27px;
+      }
+
+      .topbar p {
+        color: #85899e;
+        margin: 5px 0 0;
+      }
+
+      .admin-badge {
+        background: white;
+        padding: 10px 17px;
+        border-radius: 12px;
+        font-weight: 600;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+      }
+
+      .stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 5px 20px rgba(30, 35, 80, 0.04);
+        height: 100%;
+      }
+
+      .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        margin-bottom: 17px;
+      }
+
+      .purple {
+        background: #eee9ff;
+        color: #7954dc;
+      }
+
+      .blue {
+        background: #e5efff;
+        color: #3978df;
+      }
+
+      .green {
+        background: #e2f8ee;
+        color: #239a69;
+      }
+
+      .stat-card h3 {
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+
+      .stat-card p {
+        color: #8b8fa2;
+        margin: 0;
+      }
+
+      .content-card {
+        background: white;
+        border-radius: 16px;
+        padding: 25px;
+        margin-top: 28px;
+        box-shadow: 0 5px 20px rgba(30, 35, 80, 0.04);
+      }
+
+      .content-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 23px;
+      }
+
+      .content-header h4 {
+        font-size: 19px;
+        font-weight: 700;
+        margin: 0;
+      }
+
+      .search-box {
+        position: relative;
+        width: 280px;
+      }
+
+      .search-box i {
+        position: absolute;
+        left: 13px;
+        top: 12px;
+        color: #9699a9;
+      }
+
+      .search-box input {
+        width: 100%;
+        padding: 10px 12px 10px 38px;
+        border: 1px solid #e8e9f0;
+        border-radius: 9px;
+        outline: none;
+        font-family: inherit;
+      }
+
+      .search-box input:focus {
+        border-color: #8b6bea;
+      }
+
+      .table {
+        vertical-align: middle;
+        margin-bottom: 0;
+      }
+
+      .table thead th {
+        background: #f8f8fc;
+        color: #777b90;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 15px;
+        border: none;
+      }
+
+      .table tbody td {
+        padding: 16px 15px;
+        border-color: #f0f0f5;
+        font-size: 14px;
+      }
+
+      .student-avatar {
+        width: 38px;
+        height: 38px;
+        background: #eee9ff;
+        color: #7954dc;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        margin-right: 10px;
+      }
+
+      .status-badge {
+        background: #e2f8ee;
+        color: #239a69;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .loading {
+        text-align: center;
+        padding: 35px;
+        color: #85899e;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: #85899e;
+      }
+
+      .empty-state i {
+        font-size: 35px;
+        display: block;
+        margin-bottom: 10px;
+      }
+
+      @media (max-width: 768px) {
+        .sidebar {
+          width: 70px;
+          padding: 25px 10px;
+        }
+
+        .brand {
+          font-size: 0;
+          padding: 0;
+          text-align: center;
+        }
+
+        .brand span {
+          font-size: 22px;
+        }
+
+        .nav-link {
+          justify-content: center;
+          padding: 13px 5px;
+          font-size: 0;
+        }
+
+        .nav-link i {
+          font-size: 19px;
+        }
+
+        .main-content {
+          margin-left: 70px;
+          padding: 20px 12px;
+        }
+
+        .content-header,
+        .topbar {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .search-box {
+          width: 100%;
+        }
+
+        .content-card {
+          padding: 15px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <aside class="sidebar">
+      <div class="brand">Learn<span>Sphere.</span></div>
+
+      <nav>
+        <a href="dashboard.html" class="nav-link">
+          <i class="bi bi-grid"></i> Dashboard
+        </a>
+
+        <a href="courses.html" class="nav-link">
+          <i class="bi bi-book"></i> All Courses
+        </a>
+
+        <a href="instructors.html" class="nav-link">
+          <i class="bi bi-person-video3"></i> Instructors
+        </a>
+
+        <a href="students.html" class="nav-link active">
+          <i class="bi bi-people"></i> Students
+        </a>
+
+        <a href="#" class="nav-link" onclick="logout()">
+          <i class="bi bi-box-arrow-left"></i> Logout
+        </a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <div class="topbar">
+        <div>
+          <h2>Manage Students</h2>
+          <p>View and manage all registered students.</p>
+        </div>
+
+        <div class="admin-badge">
+          <i class="bi bi-shield-check text-primary"></i>
+          <span id="adminName">Admin</span>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="stat-card">
+            <div class="stat-icon purple">
+              <i class="bi bi-people"></i>
+            </div>
+            <h3 id="totalStudents">0</h3>
+            <p>Total Students</p>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="stat-card">
+            <div class="stat-icon blue">
+              <i class="bi bi-mortarboard"></i>
+            </div>
+            <h3 id="activeStudents">0</h3>
+            <p>Registered Accounts</p>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="stat-card">
+            <div class="stat-icon green">
+              <i class="bi bi-person-check"></i>
+            </div>
+            <h3 id="studentRole">Student</h3>
+            <p>Account Type</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <div class="content-header">
+          <h4><i class="bi bi-people text-primary me-2"></i>All Students</h4>
+
+          <div class="search-box">
+            <i class="bi bi-search"></i>
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Search by name or email..."
+              oninput="searchStudents()"
+            />
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>STUDENT</th>
+                <th>EMAIL ADDRESS</th>
+                <th>ROLE</th>
+                <th>JOINED DATE</th>
+                <th>STATUS</th>
+                <th>ACTION</th>
+              </tr>
+            </thead>
+
+            <tbody id="studentsTable">
+              <tr>
+                <td colspan="5" class="loading">
+                  <i class="bi bi-arrow-repeat"></i>
+                  Loading students...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      const API_URL = "http://localhost:5000/api";
+
+      const token = localStorage.getItem("token");
+      const user = JSON.parse(localStorage.getItem("user") || "null");
+
+      let allStudents = [];
+
+      if (!token || !user || user.role !== "admin") {
+        alert("Please login with your admin account.");
+        window.location.href = "../login.html";
+      }
+
+      document.getElementById("adminName").textContent =
+        user?.fullName || "Admin";
+
+      async function loadStudents() {
+        const table = document.getElementById("studentsTable");
+
+        try {
+          const response = await fetch(`${API_URL}/users/students`, {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            cache: "no-store",
+          });
+
+          const data = await response.json();
+
+          if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to load students");
+          }
+
+          allStudents = data.students || [];
+
+          document.getElementById("totalStudents").textContent =
+            allStudents.length;
+
+          document.getElementById("activeStudents").textContent =
+            allStudents.length;
+
+          renderStudents(allStudents);
+        } catch (error) {
+          console.error("Students Error:", error);
+
+          table.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center text-danger py-4">
+                            ${escapeHTML(error.message)}
+                        </td>
+                    </tr>
+                `;
+        }
+      }
+
+      function renderStudents(students) {
+        const table = document.getElementById("studentsTable");
+
+        if (!students.length) {
+          table.innerHTML = `
+                    <tr>
+                        <td colspan="5">
+                            <div class="empty-state">
+                                <i class="bi bi-person-x"></i>
+                                No students found.
+                            </div>
+                        </td>
+                    </tr>
+                `;
+          return;
+        }
+
+        table.innerHTML = students
+          .map((student) => {
+            const name = student.fullName || "Unknown Student";
+            const email = student.email || "No email";
+            const initial = name.charAt(0).toUpperCase();
+
+            const joinedDate = student.createdAt
+              ? new Date(student.createdAt).toLocaleDateString()
+              : "N/A";
+
+            return `
+                    <tr>
+                        <td>
+                            <span class="student-avatar">
+                                ${escapeHTML(initial)}
+                            </span>
+                            <strong>${escapeHTML(name)}</strong>
+                        </td>
+
+                        <td>${escapeHTML(email)}</td>
+
+                        <td>
+                            <span class="badge bg-light text-dark">
+                                ${escapeHTML(student.role)}
+                            </span>
+                        </td>
+
+                        <td>${escapeHTML(joinedDate)}</td>
+
+                       <td>
+                        <span class="status-badge">
+                          ${student.isActive ? "Active" : "Inactive"}
+                         </span>
+                        </td>
+
+                        <td>
+                       <button
+                       class="btn btn-sm ${student.isActive ? "btn-danger" : "btn-success"}"
+                       onclick="toggleStudentStatus('${student._id}', ${student.isActive})">
+                       ${student.isActive ? "Deactivate" : "Activate"}
+                      </button>
+                      </td>
+                    </tr>
+                `;
+          })
+          .join("");
+      }
+      async function toggleStudentStatus(studentId, currentStatus) {
+    const action = currentStatus ? "deactivate" : "activate";
+
+    const confirmAction = confirm(
+        `Are you sure you want to ${action} this student?`
+    );
+
+    if (!confirmAction) return;
+
+    try {
+        const response = await fetch(
+            `${API_URL}/users/status/${studentId}`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    isActive: !currentStatus
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to update status");
+        }
+
+        alert(data.message);
+        await loadStudents();
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+      function searchStudents() {
+        const query = document
+          .getElementById("searchInput")
+          .value.toLowerCase()
+          .trim();
+
+        const filtered = allStudents.filter(
+          (student) =>
+            (student.fullName || "").toLowerCase().includes(query) ||
+            (student.email || "").toLowerCase().includes(query),
+        );
+
+        renderStudents(filtered);
+      }
+
+      function escapeHTML(value) {
+        return String(value).replace(
+          /[&<>"']/g,
+          (char) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[char],
+        );
+      }
+
+      function logout() {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        window.location.href = "../login.html";
+      }
+
+      loadStudents();
+    </script>
+  </body>
+</html>

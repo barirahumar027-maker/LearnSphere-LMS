@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Instructors | LearnSphere LMS</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      * {
+        font-family: "Outfit", sans-serif;
+      }
+      body {
+        background: #f5f6fc;
+        color: #25243a;
+      }
+      .sidebar {
+        width: 250px;
+        min-height: 100vh;
+        position: fixed;
+        background: #17172f;
+        padding: 28px 18px;
+        color: white;
+      }
+      .brand {
+        font-size: 23px;
+        font-weight: 800;
+        margin-bottom: 40px;
+      }
+      .brand span {
+        color: #a99bff;
+      }
+      .nav-link {
+        color: #c5c4d8;
+        padding: 13px 15px;
+        border-radius: 10px;
+        margin-bottom: 8px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .nav-link:hover,
+      .nav-link.active {
+        background: #343253;
+        color: white;
+      }
+      .main {
+        margin-left: 250px;
+        padding: 35px;
+      }
+      .page-title {
+        font-weight: 800;
+        font-size: 28px;
+      }
+      .stat-card,
+      .content-card {
+        background: white;
+        border: 0;
+        border-radius: 16px;
+        padding: 22px;
+        box-shadow: 0 5px 25px rgba(30, 30, 70, 0.04);
+      }
+      .stat-number {
+        font-size: 28px;
+        font-weight: 800;
+        margin-top: 8px;
+      }
+      .stat-icon {
+        width: 43px;
+        height: 43px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        background: #eeeaff;
+        color: #6854d9;
+        font-size: 20px;
+      }
+      .muted {
+        color: #89889b;
+        font-size: 13px;
+      }
+      .table th {
+        color: #77768c;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 700;
+        padding: 15px;
+        background: #fafaff;
+      }
+      .table td {
+        padding: 17px 15px;
+        vertical-align: middle;
+      }
+      .avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        background: #eeeaff;
+        color: #6854d9;
+        font-weight: 800;
+      }
+      .role-badge {
+        background: #e4f7ed;
+        color: #16864c;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      @media (max-width: 768px) {
+        .sidebar {
+          width: 70px;
+          padding: 20px 10px;
+        }
+        .brand {
+          font-size: 0;
+        }
+        .brand span {
+          font-size: 18px;
+        }
+        .nav-link {
+          justify-content: center;
+          font-size: 0;
+        }
+        .nav-link i {
+          font-size: 19px;
+        }
+        .main {
+          margin-left: 70px;
+          padding: 20px 12px;
+        }
+        .page-title {
+          font-size: 22px;
+        }
+        .table {
+          min-width: 650px;
+        }
+        .content-card {
+          overflow-x: auto;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <aside class="sidebar">
+      <div class="brand">Learn<span>Sphere.</span></div>
+      <nav>
+        <a href="dashboard.html" class="nav-link">
+          <i class="bi bi-grid"></i> Dashboard
+        </a>
+        <a href="courses.html" class="nav-link">
+          <i class="bi bi-book"></i> All Courses
+        </a>
+        <a href="instructors.html" class="nav-link active">
+          <i class="bi bi-person-video3"></i> Instructors
+        </a>
+        <a href="students.html" class="nav-link">
+          <i class="bi bi-people"></i> Students
+        </a>
+        <a href="#" class="nav-link" onclick="logout()">
+          <i class="bi bi-box-arrow-left"></i> Logout
+        </a>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <div
+        class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4"
+      >
+        <div>
+          <h1 class="page-title">Instructors</h1>
+          <p class="muted mb-0">
+            View all registered instructors on the platform.
+          </p>
+        </div>
+        <button class="btn btn-outline-primary" onclick="loadInstructors()">
+          <i class="bi bi-arrow-clockwise"></i> Refresh
+        </button>
+      </div>
+
+      <div id="message"></div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <div class="stat-card">
+            <div class="stat-icon"><i class="bi bi-person-video3"></i></div>
+            <div class="muted mt-3">Total Instructors</div>
+            <div class="stat-number" id="totalInstructors">0</div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="stat-card">
+            <div class="stat-icon"><i class="bi bi-book"></i></div>
+            <div class="muted mt-3">Courses Created</div>
+            <div class="stat-number" id="totalCourses">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <div
+          class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3"
+        >
+          <h5 class="fw-bold mb-0">All Instructors</h5>
+          <input
+            type="search"
+            id="searchInput"
+            class="form-control"
+            placeholder="Search instructors..."
+            style="max-width: 260px"
+          />
+        </div>
+
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+              <tr>
+                <th>Instructor</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Courses</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="instructorsTable">
+              <tr>
+                <td colspan="6" class="text-center py-4">
+                  Loading instructors...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      const API_URL = "http://localhost:5000/api";
+      const token = localStorage.getItem("token");
+
+      let allInstructors = [];
+
+      function escapeHTML(value) {
+        return String(value ?? "").replace(
+          /[&<>"']/g,
+          (char) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[char],
+        );
+      }
+
+      function logout() {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        window.location.href = "../login.html";
+      }
+
+      function showError(message) {
+        document.getElementById("message").innerHTML =
+          `<div class="alert alert-danger">${escapeHTML(message)}</div>`;
+      }
+
+      async function loadInstructors() {
+        const table = document.getElementById("instructorsTable");
+        table.innerHTML = `<tr><td colspan="4" class="text-center py-4">Loading...</td></tr>`;
+
+        try {
+          const response = await fetch(`${API_URL}/users/instructors`, {
+            headers: { Authorization: `Bearer ${token}` },
+            cache: "no-store",
+          });
+
+          const data = await response.json();
+
+          if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to load instructors");
+          }
+
+          allInstructors = data.instructors || [];
+
+          const courseResults = await Promise.all(
+            allInstructors.map(async (instructor) => {
+              try {
+                const result = await fetch(`${API_URL}/courses/my-courses`, {
+                  headers: { Authorization: `Bearer ${token}` },
+                });
+                const courseData = await result.json();
+
+                if (!result.ok || !courseData.success) return 0;
+
+                return (courseData.courses || []).filter(
+                  (course) =>
+                    String(course.instructor?._id || course.instructor) ===
+                    String(instructor._id),
+                ).length;
+              } catch {
+                return 0;
+              }
+            }),
+          );
+
+          allInstructors = allInstructors.map((instructor, index) => ({
+            ...instructor,
+            courseCount: courseResults[index],
+          }));
+
+          document.getElementById("totalInstructors").textContent =
+            allInstructors.length;
+          document.getElementById("totalCourses").textContent =
+            allInstructors.reduce(
+              (sum, instructor) => sum + instructor.courseCount,
+              0,
+            );
+
+          renderInstructors(allInstructors);
+        } catch (error) {
+          table.innerHTML = `<tr><td colspan="4" class="text-center text-danger py-4">
+            ${escapeHTML(error.message)}</td></tr>`;
+          showError(error.message);
+        }
+      }
+
+      function renderInstructors(instructors) {
+        const table = document.getElementById("instructorsTable");
+
+        if (!instructors.length) {
+          table.innerHTML = `<tr><td colspan="4" class="text-center py-4">
+            No instructors found.</td></tr>`;
+          return;
+        }
+
+        table.innerHTML = instructors
+          .map((instructor) => {
+            const name = instructor.fullName || "Unknown";
+            const initial = name.charAt(0).toUpperCase();
+
+            return `
+        <tr>
+            <td>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar">${escapeHTML(initial)}</div>
+                    <div>
+                        <div class="fw-semibold">${escapeHTML(name)}</div>
+                        <div class="muted">LearnSphere Instructor</div>
+                    </div>
+                </div>
+            </td>
+            <td>${escapeHTML(instructor.email)}</td>
+            <td><span class="role-badge">Instructor</span></td>
+
+            <td><strong>${instructor.courseCount}</strong></td>
+
+           <td>
+            <span class="status-badge">
+            ${instructor.isActive ? "Active" : "Inactive"}
+            </span>
+          </td>
+
+          <td>
+          <button
+           class="btn btn-sm ${instructor.isActive ? "btn-danger" : "btn-success"}"
+           onclick="toggleInstructorStatus('${instructor._id}', ${instructor.isActive})">
+           ${instructor.isActive ? "Deactivate" : "Activate"}
+         </button>
+         </td>
+        </tr>`;
+          })
+          .join("");
+      }
+
+      document
+        .getElementById("searchInput")
+        .addEventListener("input", function () {
+          const search = this.value.toLowerCase();
+
+          renderInstructors(
+            allInstructors.filter(
+              (instructor) =>
+                (instructor.fullName || "").toLowerCase().includes(search) ||
+                (instructor.email || "").toLowerCase().includes(search),
+            ),
+          );
+        });
+         async function toggleInstructorStatus(instructorId, currentStatus) {
+    const action = currentStatus ? "deactivate" : "activate";
+
+    const confirmAction = confirm(
+        `Are you sure you want to ${action} this instructor?`
+    );
+
+    if (!confirmAction) return;
+
+    try {
+        const response = await fetch(
+            `${API_URL}/users/status/${instructorId}`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    isActive: !currentStatus
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to update status");
+        }
+
+        alert(data.message);
+        await loadInstructors();
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+      if (!token) {
+        window.location.href = "../login.html";
+      } else {
+        loadInstructors();
+      }
+    </script>
+  </body>
+</html>

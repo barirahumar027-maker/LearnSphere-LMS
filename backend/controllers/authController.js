@@ -4,6 +4,7 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
 // REGISTER USER
+
 const registerUser = async (req, res) => {
     try {
         const { fullName, email, password, role } = req.body;
@@ -15,7 +16,11 @@ const registerUser = async (req, res) => {
             });
         }
 
-        const existingUser = await User.findOne({ email });
+        const normalizedEmail = email.toLowerCase().trim();
+
+        const existingUser = await User.findOne({
+            email: normalizedEmail
+        });
 
         if (existingUser) {
             return res.status(400).json({
@@ -27,10 +32,10 @@ const registerUser = async (req, res) => {
         const hashedPassword = await bcrypt.hash(password, 10);
 
         const user = await User.create({
-            fullName,
-            email,
+            fullName: fullName.trim(),
+            email: normalizedEmail,
             password: hashedPassword,
-            role
+            role: role === "instructor" ? "instructor" : "student"
         });
 
         const token = jwt.sign(
@@ -60,6 +65,7 @@ const registerUser = async (req, res) => {
         });
     }
 };
+
 
 
 // LOGIN USER
@@ -96,7 +102,12 @@ const loginUser = async (req, res) => {
                 message: "Invalid email or password"
             });
         }
-
+        if (!user.isActive) {
+            return res.status(403).json({
+                success: false,
+                message: "Your account has been deactivated. Please contact admin."
+           });
+}
         const token = jwt.sign(
             { userId: user._id },
             process.env.JWT_SECRET,
@@ -129,6 +140,7 @@ const loginUser = async (req, res) => {
 // GET LOGGED-IN USER
 const getMe = async (req, res) => {
     try {
+        res.set("Cache-Control", "no-store");
         const user = await User.findById(req.userId)
             .select("-password");
 
@@ -156,9 +168,62 @@ const getMe = async (req, res) => {
 };
 
 
+
+
+
+// UPDATE USER PROFILE
+const updateProfile = async (req, res) => {
+    try {
+        res.set("Cache-Control", "no-store");
+        const { fullName } = req.body;
+
+        if (!fullName || !fullName.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: "Full name is required"
+            });
+        }
+
+        const user = await User.findById(req.userId);
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
+
+        user.fullName = fullName.trim();
+
+        await user.save();
+
+        res.status(200).json({
+            success: true,
+            message: "Profile updated successfully!",
+            user: {
+                _id: user._id,
+                fullName: user.fullName,
+                email: user.email,
+                role: user.role
+            }
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: "Unable to update profile",
+            error: error.message
+        });
+    }
+};
+
 // EXPORT ALL FUNCTIONS
 module.exports = {
     registerUser,
     loginUser,
-    getMe
+    getMe,
+    updateProfile
 };
+
+
+

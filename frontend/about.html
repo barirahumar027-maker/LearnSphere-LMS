@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us | LearnSphere LMS</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Outfit', sans-serif;
+            background: #f7f8fc;
+            color: #252543;
+        }
+
+        .navbar {
+            background: #fff;
+            padding: 17px 0;
+            box-shadow: 0 3px 15px rgba(30,30,70,.05);
+        }
+
+        .navbar-brand {
+            font-size: 25px;
+            font-weight: 800;
+            color: #202044;
+        }
+
+        .brand-icon {
+            color: #6256D9;
+            margin-right: 7px;
+        }
+
+        .brand-dot {
+            color: #6256D9;
+        }
+
+        .navbar-nav .nav-link {
+            color: #55556d;
+            font-weight: 500;
+            margin: 0 10px;
+        }
+
+        .navbar-nav .nav-link:hover,
+        .navbar-nav .nav-link.active {
+            color: #6256D9;
+        }
+
+        .login-btn {
+            color: #6256D9;
+            text-decoration: none;
+            font-weight: 600;
+            margin-right: 18px;
+        }
+
+        .primary-btn {
+            display: inline-block;
+            background: #6256D9;
+            color: white;
+            padding: 11px 21px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .primary-btn:hover {
+            background: #4940B5;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .about-hero {
+            background: linear-gradient(120deg, #202044, #4940B5);
+            color: white;
+            padding: 100px 20px;
+            text-align: center;
+        }
+
+        .hero-label {
+            display: inline-block;
+            padding: 8px 17px;
+            border-radius: 30px;
+            background: rgba(255,255,255,.12);
+            color: #d6d0ff;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin-bottom: 20px;
+        }
+
+        .about-hero h1 {
+            font-size: clamp(36px, 5vw, 56px);
+            font-weight: 800;
+            margin-bottom: 18px;
+        }
+
+        .about-hero h1 span {
+            color: #bdb4ff;
+        }
+
+        .about-hero p {
+            color: #deddf5;
+            max-width: 650px;
+            margin: auto;
+            font-size: 17px;
+            line-height: 1.8;
+        }
+
+        .section {
+            padding: 75px 0;
+        }
+
+        .section-label {
+            color: #6256D9;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+        }
+
+        .section-title {
+            font-size: 35px;
+            font-weight: 800;
+            margin: 12px 0;
+        }
+
+        .section-description {
+            color: #85859b;
+            line-height: 1.8;
+        }
+
+        .about-illustration {
+            min-height: 340px;
+            background: linear-gradient(135deg, #e9e4ff, #ddeeff);
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .illustration-icon {
+            font-size: 125px;
+            color: #6256D9;
+        }
+
+        .floating-note {
+            position: absolute;
+            background: white;
+            padding: 14px 19px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(30,30,70,.10);
+            font-weight: 600;
+        }
+
+        .note-one {
+            top: 30px;
+            left: 20px;
+        }
+
+        .note-two {
+            bottom: 30px;
+            right: 20px;
+        }
+
+        .note-one i {
+            color: #6256D9;
+        }
+
+        .note-two i {
+            color: #26965A;
+        }
+
+        .info-card {
+            background: white;
+            padding: 30px;
+            border-radius: 17px;
+            height: 100%;
+            border: 1px solid #eeeef5;
+            transition: .25s;
+        }
+
+        .info-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 30px rgba(30,30,70,.07);
+        }
+
+        .info-icon {
+            width: 55px;
+            height: 55px;
+            display: grid;
+            place-items: center;
+            background: #eeeaff;
+            color: #6256D9;
+            font-size: 25px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+        }
+
+        .info-card h4 {
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .info-card p {
+            color: #85859b;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .features-section {
+            background: white;
+        }
+
+        .feature-item {
+            display: flex;
+            gap: 17px;
+            margin-bottom: 28px;
+        }
+
+        .feature-icon {
+            min-width: 46px;
+            height: 46px;
+            background: #e4f7ee;
+            color: #21865c;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 21px;
+        }
+
+        .feature-item h5 {
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .feature-item p {
+            color: #85859b;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .cta-section {
+            background: linear-gradient(120deg, #202044, #4940B5);
+            color: white;
+            padding: 65px 20px;
+            text-align: center;
+            border-radius: 22px;
+        }
+
+        .cta-section h2 {
+            font-size: 35px;
+            font-weight: 800;
+        }
+
+        .cta-section p {
+            color: #deddf5;
+            margin: 15px auto 25px;
+            max-width: 550px;
+        }
+
+        .cta-section .primary-btn {
+            background: white;
+            color: #4940B5;
+        }
+
+        footer {
+            background: #202044;
+            color: #c5c5dc;
+            padding: 45px 0 20px;
+            margin-top: 75px;
+        }
+
+        footer .navbar-brand {
+            color: white;
+        }
+
+        .footer-text {
+            color: #aaaac5;
+            margin-top: 13px;
+        }
+
+        .footer-links a {
+            color: #c5c5dc;
+            text-decoration: none;
+            margin: 0 10px;
+            font-size: 14px;
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        .copyright {
+            border-top: 1px solid rgba(255,255,255,.12);
+            margin-top: 30px;
+            padding-top: 20px;
+            text-align: center;
+            color: #9292ae;
+            font-size: 13px;
+        }
+
+        @media(max-width: 768px) {
+            .about-hero {
+                padding: 75px 20px;
+            }
+
+            .section {
+                padding: 55px 0;
+            }
+
+            .section-title {
+                font-size: 29px;
+            }
+
+            .about-illustration {
+                min-height: 270px;
+            }
+
+            .illustration-icon {
+                font-size: 95px;
+            }
+
+            .cta-section h2 {
+                font-size: 28px;
+            }
+
+            .nav-buttons {
+                margin-top: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container">
+
+        <a class="navbar-brand text-decoration-none" href="index.html">
+            <span class="brand-icon"><i class="bi bi-mortarboard-fill"></i></span>
+            LearnSphere<span class="brand-dot">.</span>
+        </a>
+
+        <button class="navbar-toggler" type="button"
+            data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNavbar">
+
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="index.html">Home</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="courses.html">Courses</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link active" href="about.html">About</a>
+                </li>
+            </ul>
+
+            <div class="nav-buttons">
+                <a href="login.html" class="login-btn">Login</a>
+                <a href="register.html" class="primary-btn">
+                    Get Started <i class="bi bi-arrow-up-right"></i>
+                </a>
+            </div>
+
+        </div>
+    </div>
+</nav>
+
+<!-- HERO -->
+<section class="about-hero">
+
+    <div class="container">
+
+        <div class="hero-label">
+            <i class="bi bi-stars"></i> ABOUT LEARNSPHERE
+        </div>
+
+        <h1>
+            Learning Today.<br>
+            <span>Leading Tomorrow.</span>
+        </h1>
+
+        <p>
+            We believe education should be accessible, engaging and meaningful.
+            LearnSphere brings students and instructors together through
+            a simple and effective online learning experience.
+        </p>
+
+    </div>
+
+</section>
+
+<!-- ABOUT SECTION -->
+<section class="section">
+
+    <div class="container">
+
+        <div class="row align-items-center g-5">
+
+            <div class="col-lg-6">
+
+                <span class="section-label">WHO WE ARE</span>
+
+                <h2 class="section-title">
+                    Making Learning Simple and Accessible
+                </h2>
+
+                <p class="section-description">
+                    LearnSphere is an online Learning Management System
+                    designed to make digital education easier for everyone.
+                    Students can explore courses, access lessons, complete
+                    assignments and take quizzes from one platform.
+                </p>
+
+                <p class="section-description">
+                    Instructors can create courses, manage learning materials,
+                    publish assignments and evaluate student progress.
+                    Our goal is to create a connected learning environment
+                    where knowledge and skills can grow.
+                </p>
+
+                <a href="courses.html" class="primary-btn mt-2">
+                    Explore Courses <i class="bi bi-arrow-right"></i>
+                </a>
+
+            </div>
+
+            <div class="col-lg-6">
+
+                <div class="about-illustration">
+
+                    <div class="floating-note note-one">
+                        <i class="bi bi-book-fill"></i> Learn Anywhere
+                    </div>
+
+                    <i class="bi bi-mortarboard-fill illustration-icon"></i>
+
+                    <div class="floating-note note-two">
+                        <i class="bi bi-trophy-fill"></i> Grow Every Day
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- MISSION AND VISION -->
+<section class="section pt-0">
+
+    <div class="container">
+
+        <div class="text-center mb-5">
+
+            <span class="section-label">OUR PURPOSE</span>
+
+            <h2 class="section-title">What Drives Us</h2>
+
+            <p class="section-description">
+                Building better opportunities through education and technology.
+            </p>
+
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-md-6">
+
+                <div class="info-card">
+
+                    <div class="info-icon">
+                        <i class="bi bi-bullseye"></i>
+                    </div>
+
+                    <h4>Our Mission</h4>
+
+                    <p>
+                        Our mission is to provide an organized and accessible
+                        digital learning platform where students can develop
+                        valuable skills and instructors can share their knowledge.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <div class="info-card">
+
+                    <div class="info-icon">
+                        <i class="bi bi-eye"></i>
+                    </div>
+
+                    <h4>Our Vision</h4>
+
+                    <p>
+                        Our vision is to create a learning community that
+                        encourages continuous growth, supports innovation
+                        and makes quality education easier to access.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- PLATFORM FEATURES -->
+<section class="section features-section">
+
+    <div class="container">
+
+        <div class="text-center mb-5">
+
+            <span class="section-label">WHY LEARNSPHERE</span>
+
+            <h2 class="section-title">Everything You Need to Learn</h2>
+
+            <p class="section-description">
+                Useful tools that support the complete learning journey.
+            </p>
+
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-md-6 col-lg-4">
+
+                <div class="info-card">
+
+                    <div class="info-icon">
+                        <i class="bi bi-collection-play"></i>
+                    </div>
+
+                    <h4>Online Courses</h4>
+
+                    <p>
+                        Discover available courses and access learning
+                        content in an organized environment.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+
+                <div class="info-card">
+
+                    <div class="info-icon">
+                        <i class="bi bi-play-circle"></i>
+                    </div>
+
+                    <h4>Learning Materials</h4>
+
+                    <p>
+                        Access course lessons and continue learning
+                        through your student dashboard.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+
+                <div class="info-card">
+
+                    <div class="info-icon">
+                        <i class="bi bi-file-earmark-check"></i>
+                    </div>
+
+                    <h4>Assignments</h4>
+
+                    <p>
+                        Submit your work and receive feedback
+                        from your course instructors.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+
+                <div class="info-card">
+
+                    <div class="info-icon">
+                        <i class="bi bi-patch-question"></i>
+                    </div>
+
+                    <h4>Online Quizzes</h4>
+
+                    <p>
+                        Test your understanding through quizzes
+                        and review your results.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+
+                <div class="info-card">
+
+                    <div class="info-icon">
+                        <i class="bi bi-person-workspace"></i>
+                    </div>
+
+                    <h4>Instructor Dashboard</h4>
+
+                    <p>
+                        Create courses, organize lessons,
+                        manage assignments and evaluate submissions.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+
+                <div class="info-card">
+
+                    <div class="info-icon">
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </div>
+
+                    <h4>Progress Tracking</h4>
+
+                    <p>
+                        Keep track of completed lessons,
+                        enrolled courses and quiz performance.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- BENEFITS -->
+<section class="section">
+
+    <div class="container">
+
+        <div class="row align-items-center g-5">
+
+            <div class="col-lg-6">
+
+                <span class="section-label">LEARN WITH CONFIDENCE</span>
+
+                <h2 class="section-title">
+                    A Better Way to Grow Your Skills
+                </h2>
+
+                <p class="section-description mb-4">
+                    LearnSphere brings important learning activities
+                    together so students and instructors can focus
+                    on what matters most: learning and teaching.
+                </p>
+
+                <div class="feature-item">
+
+                    <div class="feature-icon">
+                        <i class="bi bi-check-lg"></i>
+                    </div>
+
+                    <div>
+                        <h5>Easy to Use</h5>
+                        <p>
+                            Simple dashboards make learning activities
+                            easy to access and manage.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="feature-item">
+
+                    <div class="feature-icon">
+                        <i class="bi bi-check-lg"></i>
+                    </div>
+
+                    <div>
+                        <h5>Organized Learning</h5>
+                        <p>
+                            Courses, lessons, assignments and quizzes
+                            stay organized in one place.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="feature-item">
+
+                    <div class="feature-icon">
+                        <i class="bi bi-check-lg"></i>
+                    </div>
+
+                    <div>
+                        <h5>Continuous Improvement</h5>
+                        <p>
+                            Track progress and identify opportunities
+                            to improve your knowledge.
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-6">
+
+                <div class="about-illustration">
+
+                    <i class="bi bi-lightbulb-fill illustration-icon"></i>
+
+                    <div class="floating-note note-one">
+                        <i class="bi bi-stars"></i> Discover Skills
+                    </div>
+
+                    <div class="floating-note note-two">
+                        <i class="bi bi-rocket-takeoff-fill"></i> Build Your Future
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- CALL TO ACTION -->
+<section class="container">
+
+    <div class="cta-section">
+
+        <h2>Ready to Start Your Learning Journey?</h2>
+
+        <p>
+            Explore courses, develop new skills and take the next step
+            toward your learning goals with LearnSphere.
+        </p>
+
+        <a href="courses.html" class="primary-btn">
+            Explore Courses <i class="bi bi-arrow-right"></i>
+        </a>
+
+    </div>
+
+</section>
+
+<!-- FOOTER -->
+<footer>
+
+    <div class="container">
+
+        <div class="row align-items-center text-center text-md-start">
+
+            <div class="col-md-6">
+
+                <a class="navbar-brand text-decoration-none" href="index.html">
+                    <span class="brand-icon">
+                        <i class="bi bi-mortarboard-fill"></i>
+                    </span>
+                    LearnSphere<span class="brand-dot">.</span>
+                </a>
+
+                <p class="footer-text">
+                    Learn today. Lead tomorrow.
+                </p>
+
+            </div>
+
+            <div class="col-md-6 text-md-end mt-3 mt-md-0">
+
+                <div class="footer-links">
+                    <a href="index.html">Home</a>
+                    <a href="courses.html">Courses</a>
+                    <a href="about.html">About</a>
+                    <a href="login.html">Login</a>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="copyright">
+            © 2026 LearnSphere LMS. All rights reserved.
+        </div>
+
+    </div>
+
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

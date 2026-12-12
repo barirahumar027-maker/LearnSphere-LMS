@@ -25,36 +25,56 @@
 <body>
 
     <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg fixed-top">
-        <div class="container">
+ 
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
 
-            <a class="navbar-brand" href="index.html">
-                <span class="brand-icon"><i class="bi bi-mortarboard-fill"></i></span>
-                LearnSphere<span class="brand-dot">.</span>
-            </a>
+        <a class="navbar-brand" href="index.html">
+            <span class="brand-icon">
+                <i class="bi bi-mortarboard-fill"></i>
+            </span>
+            LearnSphere<span class="brand-dot">.</span>
+        </a>
 
-            <button class="navbar-toggler" type="button"
-                data-bs-toggle="collapse" data-bs-target="#mainNavbar">
-                <span class="navbar-toggler-icon"></span>
-            </button>
+        <button class="navbar-toggler" type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#mainNavbar"
+            aria-controls="mainNavbar"
+            aria-expanded="false"
+            aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
 
-            <div class="collapse navbar-collapse" id="mainNavbar">
+        <div class="collapse navbar-collapse" id="mainNavbar">
 
-                <ul class="navbar-nav mx-auto">
-                    <li class="nav-item"><a class="nav-link active" href="index.html">Home</a></li>
-                    <li class="nav-item"><a class="nav-link" href="courses.html">Courses</a></li>
-                    <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
-                </ul>
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item">
+                    <a class="nav-link active" href="index.html">Home</a>
+                </li>
 
-                <div class="nav-buttons">
-                    <a href="login.html" class="login-btn">Login</a>
-                    <a href="register.html" class="primary-btn">Get Started <i class="bi bi-arrow-up-right"></i></a>
-                </div>
+                <li class="nav-item">
+                    <a class="nav-link" href="courses.html">Courses</a>
+                </li>
 
+                <li class="nav-item">
+                    <a class="nav-link" href="about.html">About</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="contact.html">Contact</a>
+                </li>
+            </ul>
+
+            <div class="navbar-actions">
+                <a href="login.html" class="login-btn">Login</a>
+                <a href="register.html" class="primary-btn">Get Started</a>
             </div>
+
         </div>
-    </nav>
+    </div>
+</nav>
+
 
     <!-- Hero Section -->
     <section class="hero-section">
@@ -82,7 +102,6 @@
                         <a href="courses.html" class="primary-btn hero-btn">
                             Explore Courses <i class="bi bi-arrow-right"></i>
                         </a>
-
                         <a href="about.html" class="watch-btn">
                             <span><i class="bi bi-play-fill"></i></span>
                             Discover More
@@ -286,6 +305,7 @@
 
     <!-- Custom JS -->
     <script src="js/main.js"></script>
+    
 
 </body>
 </html>

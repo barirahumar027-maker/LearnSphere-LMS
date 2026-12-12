@@ -1,0 +1,680 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | LearnSphere LMS</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #f5f6fb;
+            color: #20243a;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .sidebar {
+            width: 250px;
+            min-height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 28px 18px;
+            background: #171b36;
+            color: white;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: 800;
+            margin: 0 10px 42px;
+        }
+
+        .brand span { color: #a99aff; }
+
+        .nav-label {
+            color: #9298b5;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin: 25px 12px 12px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 14px;
+            margin: 5px 0;
+            color: #c5c9dc;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: .2s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #343858;
+            color: white;
+        }
+
+        .sidebar a.active {
+            border-left: 3px solid #a99aff;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 35px 40px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .topbar h4 {
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .profile-icon {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: #e9e4ff;
+            color: #6552bd;
+            font-size: 20px;
+        }
+
+        .welcome h2 {
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        .welcome p {
+            color: #85889c;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #ececf3;
+            border-radius: 15px;
+            padding: 22px;
+            height: 100%;
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .stat-icon {
+            width: 45px;
+            height: 45px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            font-size: 21px;
+        }
+
+        .purple { background: #eeeaff; color: #6552bd; }
+        .green { background: #e4f7ee; color: #21865c; }
+        .orange { background: #fff1df; color: #b87520; }
+        .blue { background: #e6f2ff; color: #3479bd; }
+
+        .stat-card h3 {
+            font-size: 29px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .stat-card p {
+            color: #85889c;
+            margin: 5px 0 0;
+            font-size: 14px;
+        }
+
+        .content-card {
+            background: white;
+            border: 1px solid #ececf3;
+            border-radius: 15px;
+            padding: 24px;
+            margin-top: 28px;
+        }
+
+        .content-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .content-heading h5 {
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .view-link {
+            color: #6552bd;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .table {
+            vertical-align: middle;
+            margin: 0;
+        }
+
+        .table thead th {
+            color: #85889c;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            border-bottom: 1px solid #eeeef4;
+            padding: 13px 10px;
+        }
+
+        .table tbody td {
+            padding: 15px 10px;
+            font-size: 14px;
+            border-bottom: 1px solid #f0f0f5;
+        }
+
+        .course-name { font-weight: 600; }
+
+        .status {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 20px;
+        }
+
+        .published { background: #e4f7ee; color: #21865c; }
+        .draft { background: #fff1df; color: #b87520; }
+
+        .empty-state {
+            text-align: center;
+            color: #85889c;
+            padding: 35px 15px;
+        }
+
+        @media (max-width: 850px) {
+            .sidebar {
+                width: 70px;
+                padding: 25px 10px;
+            }
+
+            .brand {
+                font-size: 0;
+                margin: 0 0 35px;
+            }
+
+            .brand span { font-size: 22px; }
+
+            .sidebar a {
+                justify-content: center;
+                font-size: 0;
+            }
+
+            .sidebar a i { font-size: 19px; }
+            .nav-label { display: none; }
+
+            .main {
+                margin-left: 70px;
+                padding: 25px 18px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .main { padding: 22px 14px; }
+            .content-card { padding: 15px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="brand">Learn<span>Sphere</span></div>
+
+    <div class="nav-label">Administration</div>
+
+    <a href="dashboard.html" class="active">
+        <i class="bi bi-grid"></i> Dashboard
+    </a>
+
+    <a href="courses.html">
+        <i class="bi bi-collection-play"></i> All Courses
+    </a>
+
+    <a href="instructors.html">
+        <i class="bi bi-person-workspace"></i> Instructors
+    </a>
+
+    <a href="students.html">
+        <i class="bi bi-people"></i> Students
+    </a>
+
+    <div class="nav-label">Account</div>
+
+    <a href="../login.html" onclick="logout()">
+        <i class="bi bi-box-arrow-right"></i> Logout
+    </a>
+</aside>
+
+<main class="main">
+
+    <div class="topbar">
+        <h4>Admin Dashboard</h4>
+
+        <div class="admin-profile">
+            <div class="profile-icon">
+                <i class="bi bi-person-gear"></i>
+            </div>
+        </div>
+    </div>
+
+    <section class="welcome">
+        <h2>Welcome, <span id="adminName">Admin</span>!</h2>
+        <p>Here's what's happening across your LearnSphere platform.</p>
+    </section>
+
+    <div id="messageBox"></div>
+
+    <!-- Dashboard Statistics -->
+    <div class="row g-3">
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon purple">
+                        <i class="bi bi-collection-play"></i>
+                    </div>
+                </div>
+                <h3 id="totalCourses">0</h3>
+                <p>Total Courses</p>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon green">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                </div>
+                <h3 id="publishedCourses">0</h3>
+                <p>Published Courses</p>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon orange">
+                        <i class="bi bi-file-earmark"></i>
+                    </div>
+                </div>
+                <h3 id="draftCourses">0</h3>
+                <p>Draft Courses</p>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon blue">
+                        <i class="bi bi-people"></i>
+                    </div>
+                </div>
+                <h3 id="totalEnrollments">0</h3>
+                <p>Total Enrollments</p>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon green">
+                        <i class="bi bi-mortarboard"></i>
+                    </div>
+                </div>
+                <h3 id="totalStudents">0</h3>
+                <p>Total Students</p>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon purple">
+                        <i class="bi bi-person-video3"></i>
+                    </div>
+                </div>
+                <h3 id="totalInstructors">0</h3>
+                <p>Total Instructors</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Course Analytics -->
+    <section class="content-card">
+        <div class="content-heading">
+            <h5>Course Analytics</h5>
+            <span class="text-muted small">Published vs Draft</span>
+        </div>
+
+        <div style="max-width: 500px; height: 300px; margin: auto;">
+            <canvas id="courseChart"></canvas>
+        </div>
+    </section>
+
+    <!-- Recent Courses -->
+    <section class="content-card">
+
+        <div class="content-heading">
+            <h5>Recent Courses</h5>
+            <a href="courses.html" class="view-link">View All</a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Course</th>
+                        <th>Category</th>
+                        <th>Level</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="coursesTable">
+                    <tr>
+                        <td colspan="4" class="text-center text-muted">
+                            Loading courses...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+</main>
+
+<!-- Chart.js must load before dashboard JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const API_URL = "http://localhost:5000/api";
+    const token = localStorage.getItem("token");
+
+    let courses = [];
+    let courseChart = null;
+
+    const user = JSON.parse(localStorage.getItem("user") || "{}");
+
+    if (!token) {
+        window.location.href = "../login.html";
+    }
+
+    document.getElementById("adminName").textContent =
+        user.fullName || "Admin";
+
+
+    async function loadDashboard() {
+        try {
+
+            const response = await fetch(`${API_URL}/courses/my-courses`, {
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                },
+                cache: "no-store"
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Unable to load dashboard.");
+            }
+
+            courses = data.courses || [];
+
+
+            // Load total students
+            const studentsResponse = await fetch(`${API_URL}/users/students`, {
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                },
+                cache: "no-store"
+            });
+
+            const studentsData = await studentsResponse.json();
+
+            if (!studentsResponse.ok || !studentsData.success) {
+                throw new Error(studentsData.message || "Unable to load students");
+            }
+
+            document.getElementById("totalStudents").textContent =
+                studentsData.totalStudents;
+
+
+            // Load total instructors
+            const instructorsResponse = await fetch(`${API_URL}/users/instructors`, {
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                },
+                cache: "no-store"
+            });
+
+            const instructorsData = await instructorsResponse.json();
+
+            if (!instructorsResponse.ok || !instructorsData.success) {
+                throw new Error(instructorsData.message || "Unable to load instructors");
+            }
+
+            document.getElementById("totalInstructors").textContent =
+                instructorsData.totalInstructors;
+
+
+            // Update course statistics
+            document.getElementById("totalCourses").textContent =
+                courses.length;
+
+            document.getElementById("publishedCourses").textContent =
+                courses.filter(course => course.isPublished).length;
+
+            document.getElementById("draftCourses").textContent =
+                courses.filter(course => !course.isPublished).length;
+
+
+            // Render dashboard sections
+            renderCourses();
+            renderCourseChart();
+
+            await loadEnrollments();
+
+        } catch (error) {
+
+            document.getElementById("coursesTable").innerHTML = `
+                <tr>
+                    <td colspan="4" class="text-center text-danger">
+                        ${escapeHTML(error.message)}
+                    </td>
+                </tr>
+            `;
+
+            console.error("Dashboard Error:", error);
+        }
+    }
+
+
+    // Render Course Analytics Chart
+    function renderCourseChart() {
+
+        const published = courses.filter(course => course.isPublished).length;
+        const drafts = courses.filter(course => !course.isPublished).length;
+
+        const ctx = document.getElementById("courseChart");
+
+        if (!ctx || typeof Chart === "undefined") {
+            console.error("Chart.js or chart canvas not available");
+            return;
+        }
+
+        // Prevent duplicate chart instances
+        if (courseChart) {
+            courseChart.destroy();
+        }
+
+        courseChart = new Chart(ctx, {
+            type: "doughnut",
+
+            data: {
+                labels: ["Published", "Draft"],
+
+                datasets: [{
+                    data: [published, drafts],
+                    backgroundColor: ["#21865c", "#b87520"],
+                    borderWidth: 0,
+                    hoverOffset: 8
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
+                }
+            }
+        });
+    }
+
+
+    // Render Recent Courses
+    function renderCourses() {
+
+        const table = document.getElementById("coursesTable");
+
+        if (courses.length === 0) {
+            table.innerHTML = `
+                <tr>
+                    <td colspan="4">
+                        <div class="empty-state">
+                            No courses available.
+                        </div>
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        table.innerHTML = courses.slice(0, 5).map(course => `
+            <tr>
+                <td class="course-name">
+                    ${escapeHTML(course.title)}
+                </td>
+
+                <td>${escapeHTML(course.category || "General")}</td>
+
+                <td>${escapeHTML(course.level || "Beginner")}</td>
+
+                <td>
+                    <span class="status ${course.isPublished ? "published" : "draft"}">
+                        ${course.isPublished ? "Published" : "Draft"}
+                    </span>
+                </td>
+            </tr>
+        `).join("");
+    }
+
+
+    // Load Enrollment Counts
+    async function loadEnrollments() {
+
+        let total = 0;
+
+        for (const course of courses) {
+
+            try {
+
+                const response = await fetch(
+                    `${API_URL}/enrollments/course/${course._id}/students`,
+                    {
+                        headers: {
+                            "Authorization": `Bearer ${token}`
+                        },
+                        cache: "no-store"
+                    }
+                );
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    total += (data.students || []).length;
+                }
+
+            } catch (error) {
+                console.error("Enrollment count error:", error);
+            }
+        }
+
+        document.getElementById("totalEnrollments").textContent = total;
+    }
+
+
+    // Escape HTML
+    function escapeHTML(value) {
+
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char]);
+    }
+
+
+    // Logout
+    function logout() {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+    }
+
+
+    // Start Dashboard
+    loadDashboard();
+
+</script>
+
+</body>
+</html>

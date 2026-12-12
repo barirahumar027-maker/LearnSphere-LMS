@@ -1,0 +1,814 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | LearnSphere</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: #F4F6FB;
+            color: #252543;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            background: #202044;
+            color: white;
+            padding: 28px 18px;
+            overflow-y: auto;
+        }
+
+        .brand {
+            font-size: 25px;
+            font-weight: 800;
+            margin-bottom: 45px;
+            padding-left: 12px;
+        }
+
+        .brand span {
+            color: #9B91FF;
+        }
+
+        .sidebar small {
+            color: #9999B5;
+            padding-left: 12px;
+            display: block;
+            margin-bottom: 15px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: #C5C5D8;
+            text-decoration: none;
+            padding: 13px 14px;
+            border-radius: 10px;
+            margin-bottom: 7px;
+            transition: 0.3s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #6256D9;
+            color: white;
+        }
+
+        .sidebar a i {
+            font-size: 19px;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 30px 38px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .topbar h5 {
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .profile-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 50%;
+            background: #E9E4FF;
+            color: #6256D9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+        }
+
+        .welcome-card {
+            background: linear-gradient(120deg, #202044, #4940B5);
+            color: white;
+            padding: 35px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+
+        .welcome-card h2 {
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .welcome-card p {
+            color: #DEDEF0;
+            margin-bottom: 0;
+        }
+
+        .welcome-icon {
+            font-size: 85px;
+            text-align: center;
+            color: #C9C3FF;
+        }
+
+        .section-title {
+            font-size: 21px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 23px;
+            border-radius: 16px;
+            height: 100%;
+            box-shadow: 0 4px 18px rgba(30, 30, 70, 0.04);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin-bottom: 17px;
+        }
+
+        .stat-card h3 {
+            font-size: 27px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-card p {
+            color: #85859B;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .course-card {
+            background: white;
+            border-radius: 16px;
+            padding: 22px;
+            height: 100%;
+            box-shadow: 0 4px 18px rgba(30, 30, 70, 0.04);
+        }
+
+        .course-icon {
+            height: 125px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            margin-bottom: 18px;
+        }
+
+        .course-card h5 {
+            font-weight: 700;
+            font-size: 17px;
+        }
+
+        .course-card p {
+            color: #85859B;
+            font-size: 14px;
+        }
+
+        .progress {
+            height: 8px;
+            border-radius: 20px;
+            margin: 13px 0;
+        }
+
+        .progress-bar {
+            background: #6256D9;
+        }
+
+        .course-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+        }
+
+        .view-link {
+            color: #6256D9;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .view-link:hover {
+            color: #4940B5;
+        }
+
+        .empty-message {
+            background: white;
+            border-radius: 16px;
+            padding: 35px;
+            text-align: center;
+            color: #85859B;
+            width: 100%;
+        }
+
+        .course-level {
+            display: inline-block;
+            background: #E9E4FF;
+            color: #6256D9;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        @media(max-width: 900px) {
+            .sidebar {
+                width: 75px;
+                padding: 25px 10px;
+            }
+
+            .brand {
+                font-size: 0;
+                padding: 0;
+                text-align: center;
+            }
+
+            .brand span {
+                font-size: 24px;
+            }
+
+            .sidebar small,
+            .sidebar a span {
+                display: none;
+            }
+
+            .sidebar a {
+                justify-content: center;
+                padding: 14px 5px;
+            }
+
+            .main-content {
+                margin-left: 75px;
+                padding: 25px 20px;
+            }
+        }
+
+        @media(max-width: 576px) {
+            .main-content {
+                padding: 20px 13px;
+            }
+
+            .welcome-card {
+                padding: 25px;
+            }
+
+            .welcome-icon {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">Learn<span>Sphere.</span></div>
+
+        <small>MAIN MENU</small>
+
+        <a href="dashboard.html" class="active">
+            <i class="bi bi-grid"></i>
+            <span>Dashboard</span>
+        </a>
+
+        <a href="my-courses.html">
+            <i class="bi bi-book"></i>
+            <span>My Courses</span>
+        </a>
+
+        <a href="learning.html">
+            <i class="bi bi-play-circle"></i>
+            <span>My Learning</span>
+        </a>
+
+        <a href="assignments.html">
+            <i class="bi bi-file-earmark-text"></i>
+            <span>Assignments</span>
+        </a>
+
+        <a href="quizes.html">
+            <i class="bi bi-patch-question"></i>
+            <span>Quizzes</span>
+        </a>
+
+        <!-- NEW QUIZ RESULTS LINK -->
+        <a href="quiz-results.html">
+            <i class="bi bi-bar-chart-line"></i>
+            <span>Quiz Results</span>
+        </a>
+
+
+        <a href="profile.html">
+            <i class="bi bi-person"></i>
+            <span>My Profile</span>
+        </a>
+
+        <small class="mt-5">ACCOUNT</small>
+
+        <a href="#" id="logoutBtn">
+            <i class="bi bi-box-arrow-right"></i>
+            <span>Logout</span>
+        </a>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <div class="topbar">
+
+            <div>
+                <h5>Student Dashboard</h5>
+                <small class="text-muted">Your learning overview</small>
+            </div>
+
+            <div class="profile-icon">
+                <i class="bi bi-person-fill"></i>
+            </div>
+
+        </div>
+
+        <!-- WELCOME SECTION -->
+        <section class="welcome-card">
+
+            <div class="row align-items-center">
+
+                <div class="col-md-8">
+
+                    <h2>
+                        Welcome back,
+                        <span id="studentName">Student</span>!
+                    </h2>
+
+                    <p>
+                        Keep learning, keep growing. Your next achievement
+                        is just one lesson away.
+                    </p>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="welcome-icon">
+                        <i class="bi bi-mortarboard"></i>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- STATISTICS -->
+        <h4 class="section-title">Your Learning Overview</h4>
+
+        <div class="row g-4 mb-5">
+
+            <div class="col-sm-6 col-xl-3">
+
+                <div class="stat-card">
+
+                    <div class="stat-icon" style="background:#E9E4FF;color:#6256D9;">
+                        <i class="bi bi-book"></i>
+                    </div>
+
+                    <h3 id="totalCourses">0</h3>
+
+                    <p>Enrolled Courses</p>
+
+                </div>
+
+            </div>
+
+            <div class="col-sm-6 col-xl-3">
+
+                <div class="stat-card">
+
+                    <div class="stat-icon" style="background:#DDF4E6;color:#26965A;">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+
+                    <h3 id="completedLessons">0</h3>
+
+                    <p>Completed Lessons</p>
+
+                </div>
+
+            </div>
+
+            <div class="col-sm-6 col-xl-3">
+
+                <div class="stat-card">
+
+                    <div class="stat-icon" style="background:#DDEEFF;color:#347AC0;">
+                        <i class="bi bi-clock"></i>
+                    </div>
+
+                    <h3 id="learningHours">0h</h3>
+
+                    <p>Learning Hours</p>
+
+                </div>
+
+            </div>
+
+            <div class="col-sm-6 col-xl-3">
+
+                <div class="stat-card">
+
+                    <div class="stat-icon" style="background:#FFE2EA;color:#DC5680;">
+                        <i class="bi bi-award"></i>
+                    </div>
+
+                    <h3 id="totalCertificates">0</h3>
+
+                    <p>Certificates</p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- COURSES -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+
+            <h4 class="section-title mb-0">Continue Learning</h4>
+
+            <a href="../courses.html" class="view-link">
+                Explore Courses →
+            </a>
+
+        </div>
+
+        <div class="row g-4" id="coursesContainer">
+
+            <div class="col-12">
+                <div class="empty-message">
+                    <i class="bi bi-hourglass-split fs-2"></i>
+                    <p class="mt-2 mb-0">Loading your courses...</p>
+                </div>
+            </div>
+
+        </div>
+
+        <div id="dashboardMessage" class="mt-3"></div>
+
+    </main>
+
+    <!-- JAVASCRIPT -->
+    <script>
+
+        const API_URL = "http://localhost:5000/api";
+
+        const token = localStorage.getItem("token");
+
+        const user = JSON.parse(
+            localStorage.getItem("user") || "null"
+        );
+
+        const coursesContainer =
+            document.getElementById("coursesContainer");
+
+        // DISPLAY STUDENT NAME
+        if (user) {
+            document.getElementById("studentName").textContent =
+                user.fullName || "Student";
+        }
+
+        // HTML ESCAPE
+        function escapeHTML(value) {
+
+            return String(value ?? "").replace(/[&<>"']/g, char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[char]);
+
+        }
+
+        // COURSE ICON
+        function getCourseIcon(category) {
+
+            const value = String(category || "").toLowerCase();
+
+            if (value.includes("web")) {
+                return "bi-code-slash";
+            }
+
+            if (value.includes("database")) {
+                return "bi-database";
+            }
+
+            if (value.includes("ai") || value.includes("artificial")) {
+                return "bi-robot";
+            }
+
+            if (value.includes("design")) {
+                return "bi-palette";
+            }
+
+            if (value.includes("business")) {
+                return "bi-briefcase";
+            }
+
+            return "bi-book";
+        }
+
+        // LOAD DASHBOARD DATA
+        async function loadDashboard() {
+
+            if (!token) {
+
+                coursesContainer.innerHTML = `
+                    <div class="col-12">
+                        <div class="empty-message">
+                            Please login to view your dashboard.
+                            <br>
+                            <a href="../login.html" class="view-link">
+                                Login Now
+                            </a>
+                        </div>
+                    </div>
+                `;
+
+                return;
+            }
+
+            try {
+
+                const response = await fetch(
+                    `${API_URL}/enrollments/my-courses`,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`
+                        }
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.message || "Unable to load dashboard"
+                    );
+                }
+
+                const enrollments = (data.enrollments || []).filter(
+                    enrollment => enrollment.course
+                );
+
+                // TOTAL ENROLLED COURSES
+                document.getElementById("totalCourses").textContent =
+                    enrollments.length;
+
+                // LOAD LESSON DETAILS FOR EACH ENROLLMENT
+                let totalCompletedLessons = 0;
+                let totalLearningMinutes = 0;
+
+                const courseDetails = await Promise.all(
+                    enrollments.map(async enrollment => {
+
+                        try {
+
+                            const lessonResponse = await fetch(
+                                `${API_URL}/lessons/course/${enrollment.course._id}`,
+                                {
+                                    headers: {
+                                        Authorization: `Bearer ${token}`
+                                    }
+                                }
+                            );
+
+                            const lessonData = await lessonResponse.json();
+
+                            if (!lessonResponse.ok || !lessonData.success) {
+                                return {
+                                    enrollment,
+                                    lessons: []
+                                };
+                            }
+
+                            return {
+                                enrollment,
+                                lessons: lessonData.lessons || []
+                            };
+
+                        } catch (error) {
+
+                            console.error(
+                                "Lesson loading error:",
+                                error.message
+                            );
+
+                            return {
+                                enrollment,
+                                lessons: []
+                            };
+
+                        }
+
+                    })
+                );
+
+                // CALCULATE COMPLETED LESSONS AND LEARNING HOURS
+                courseDetails.forEach(item => {
+
+                    const lessons = item.lessons;
+
+                    const completedCount = Math.round(
+                        lessons.length *
+                        (Number(item.enrollment.progress) || 0) / 100
+                    );
+
+                    totalCompletedLessons += completedCount;
+
+                    const completedLessonList = lessons.slice(
+                        0,
+                        completedCount
+                    );
+
+                    totalLearningMinutes += completedLessonList.reduce(
+                        (total, lesson) => {
+                            return total + (Number(lesson.duration) || 0);
+                        },
+                        0
+                    );
+
+                });
+
+                document.getElementById("completedLessons").textContent =
+                    totalCompletedLessons;
+
+                document.getElementById("learningHours").textContent =
+                    Math.round(totalLearningMinutes / 60 * 10) / 10 + "h";
+
+                // CERTIFICATES - MODULE NOT IMPLEMENTED YET
+                document.getElementById("totalCertificates").textContent = 0;
+
+                // DISPLAY COURSES
+                renderCourses(enrollments);
+
+            } catch (error) {
+
+                coursesContainer.innerHTML = `
+                    <div class="col-12">
+                        <div class="empty-message">
+                            <i class="bi bi-exclamation-circle fs-2"></i>
+                            <p class="mt-2 mb-0">
+                                ${escapeHTML(error.message)}
+                            </p>
+                        </div>
+                    </div>
+                `;
+
+            }
+
+        }
+
+        // RENDER COURSE CARDS
+        function renderCourses(enrollments) {
+
+            if (enrollments.length === 0) {
+
+                coursesContainer.innerHTML = `
+                    <div class="col-12">
+                        <div class="empty-message">
+                            <i class="bi bi-book fs-2"></i>
+                            <h5 class="mt-3">No Enrolled Courses Yet</h5>
+                            <p>Explore our courses and start learning today.</p>
+                            <a href="../courses.html" class="view-link">
+                                Explore Courses →
+                            </a>
+                        </div>
+                    </div>
+                `;
+
+                return;
+            }
+
+            coursesContainer.innerHTML = enrollments.map(enrollment => {
+
+                const course = enrollment.course;
+
+                const progress = Math.min(
+                    100,
+                    Math.max(0, Number(enrollment.progress) || 0)
+                );
+
+                const icon = getCourseIcon(course.category);
+
+                return `
+                    <div class="col-md-6 col-xl-4">
+
+                        <div class="course-card">
+
+                            <div
+                                class="course-icon"
+                                style="background:#E9E4FF;color:#6256D9;">
+
+                                <i class="bi ${icon}"></i>
+
+                            </div>
+
+                            <span class="course-level">
+                                ${escapeHTML(course.level || "Beginner")}
+                            </span>
+
+                            <h5>
+                                ${escapeHTML(course.title)}
+                            </h5>
+
+                            <p>
+                                ${escapeHTML(
+                                    course.description || "Continue your learning journey."
+                                )}
+                            </p>
+
+                            <div class="progress">
+
+                                <div
+                                    class="progress-bar"
+                                    role="progressbar"
+                                    style="width:${progress}%"
+                                    aria-valuenow="${progress}"
+                                    aria-valuemin="0"
+                                    aria-valuemax="100">
+                                </div>
+
+                            </div>
+
+                            <div class="course-bottom">
+
+                                <span>${progress}% completed</span>
+
+                                <a
+                                    href="learning.html"
+                                    class="view-link">
+                                    Continue →
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                `;
+
+            }).join("");
+
+        }
+
+        // LOGOUT
+        document.getElementById("logoutBtn").addEventListener(
+            "click",
+            function(event) {
+
+                event.preventDefault();
+
+                localStorage.removeItem("token");
+                localStorage.removeItem("user");
+
+                window.location.href = "../login.html";
+
+            }
+        );
+
+        // INITIALIZE DASHBOARD
+        loadDashboard();
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us | LearnSphere LMS</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Outfit', sans-serif;
+            background: #f7f8fc;
+            color: #252543;
+        }
+
+        .navbar {
+            background: white;
+            padding: 17px 0;
+            box-shadow: 0 3px 15px rgba(30,30,70,.05);
+        }
+
+        .navbar-brand {
+            font-size: 25px;
+            font-weight: 800;
+            color: #202044;
+        }
+
+        .brand-icon,
+        .brand-dot {
+            color: #6256D9;
+        }
+
+        .navbar-nav .nav-link {
+            color: #55556d;
+            font-weight: 500;
+            margin: 0 10px;
+        }
+
+        .navbar-nav .nav-link:hover,
+        .navbar-nav .nav-link.active {
+            color: #6256D9;
+        }
+
+        .login-btn {
+            color: #6256D9;
+            text-decoration: none;
+            font-weight: 600;
+            margin-right: 18px;
+        }
+
+        .primary-btn {
+            display: inline-block;
+            background: #6256D9;
+            color: white;
+            padding: 11px 21px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-weight: 600;
+            border: none;
+            transition: .2s;
+        }
+
+        .primary-btn:hover {
+            background: #4940B5;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .contact-hero {
+            background: linear-gradient(120deg, #202044, #4940B5);
+            padding: 85px 20px;
+            text-align: center;
+            color: white;
+        }
+
+        .hero-label {
+            display: inline-block;
+            padding: 8px 17px;
+            border-radius: 30px;
+            background: rgba(255,255,255,.12);
+            color: #d6d0ff;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin-bottom: 20px;
+        }
+
+        .contact-hero h1 {
+            font-size: clamp(36px, 5vw, 52px);
+            font-weight: 800;
+            margin-bottom: 15px;
+        }
+
+        .contact-hero h1 span {
+            color: #bdb4ff;
+        }
+
+        .contact-hero p {
+            color: #deddf5;
+            max-width: 600px;
+            margin: auto;
+            line-height: 1.8;
+            font-size: 16px;
+        }
+
+        .contact-section {
+            padding: 75px 0;
+        }
+
+        .section-label {
+            color: #6256D9;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+        }
+
+        .section-title {
+            font-size: 34px;
+            font-weight: 800;
+            margin: 12px 0;
+        }
+
+        .section-description {
+            color: #85859b;
+            line-height: 1.8;
+        }
+
+        .contact-card {
+            background: white;
+            padding: 35px;
+            border-radius: 18px;
+            border: 1px solid #eeeef5;
+            box-shadow: 0 8px 25px rgba(30,30,70,.04);
+            height: 100%;
+        }
+
+        .contact-card h3 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            padding: 13px 14px;
+            border: 1px solid #e5e5ef;
+            border-radius: 9px;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .form-control:focus {
+            border-color: #6256D9;
+            box-shadow: 0 0 0 3px rgba(98,86,217,.10);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 140px;
+        }
+
+        .contact-info {
+            background: linear-gradient(145deg, #202044, #4940B5);
+            color: white;
+            padding: 35px;
+            border-radius: 18px;
+            height: 100%;
+        }
+
+        .contact-info h3 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .contact-info > p {
+            color: #d4d2ee;
+            line-height: 1.7;
+            margin-bottom: 35px;
+        }
+
+        .info-item {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            margin-bottom: 28px;
+        }
+
+        .info-icon {
+            min-width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background: rgba(255,255,255,.13);
+            display: grid;
+            place-items: center;
+            font-size: 20px;
+            color: #d6d0ff;
+        }
+
+        .info-item h6 {
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .info-item p {
+            color: #d4d2ee;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 12px;
+            margin-top: 35px;
+        }
+
+        .social-links a {
+            width: 40px;
+            height: 40px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: rgba(255,255,255,.13);
+            color: white;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .social-links a:hover {
+            background: white;
+            color: #6256D9;
+        }
+
+        .faq-section {
+            background: white;
+            padding: 75px 0;
+        }
+
+        .accordion-item {
+            border: 1px solid #eeeef5;
+            border-radius: 10px !important;
+            margin-bottom: 13px;
+            overflow: hidden;
+        }
+
+        .accordion-button {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            padding: 18px 20px;
+            color: #252543;
+        }
+
+        .accordion-button:not(.collapsed) {
+            background: #f0edff;
+            color: #6256D9;
+            box-shadow: none;
+        }
+
+        .accordion-button:focus {
+            box-shadow: none;
+        }
+
+        .accordion-body {
+            color: #85859b;
+            line-height: 1.7;
+        }
+
+        footer {
+            background: #202044;
+            color: #c5c5dc;
+            padding: 45px 0 20px;
+        }
+
+        footer .navbar-brand {
+            color: white;
+        }
+
+        .footer-text {
+            color: #aaaac5;
+            margin-top: 13px;
+        }
+
+        .footer-links a {
+            color: #c5c5dc;
+            text-decoration: none;
+            margin: 0 10px;
+            font-size: 14px;
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        .copyright {
+            border-top: 1px solid rgba(255,255,255,.12);
+            margin-top: 30px;
+            padding-top: 20px;
+            text-align: center;
+            color: #9292ae;
+            font-size: 13px;
+        }
+
+        @media(max-width: 768px) {
+            .contact-hero {
+                padding: 65px 20px;
+            }
+
+            .contact-section,
+            .faq-section {
+                padding: 55px 0;
+            }
+
+            .contact-card,
+            .contact-info {
+                padding: 25px;
+            }
+
+            .section-title {
+                font-size: 28px;
+            }
+
+            .nav-buttons {
+                margin-top: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container">
+
+        <a class="navbar-brand text-decoration-none" href="index.html">
+            <span class="brand-icon"><i class="bi bi-mortarboard-fill"></i></span>
+            LearnSphere<span class="brand-dot">.</span>
+        </a>
+
+        <button class="navbar-toggler" type="button"
+            data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNavbar">
+
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="index.html">Home</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="courses.html">Courses</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="about.html">About</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link active" href="contact.html">Contact</a>
+                </li>
+            </ul>
+
+            <div class="nav-buttons">
+                <a href="login.html" class="login-btn">Login</a>
+
+                <a href="register.html" class="primary-btn">
+                    Get Started <i class="bi bi-arrow-up-right"></i>
+                </a>
+            </div>
+
+        </div>
+    </div>
+</nav>
+
+<!-- HERO -->
+<section class="contact-hero">
+
+    <div class="container">
+
+        <div class="hero-label">
+            <i class="bi bi-chat-dots"></i> GET IN TOUCH
+        </div>
+
+        <h1>
+            We'd Love to <span>Hear From You.</span>
+        </h1>
+
+        <p>
+            Have a question, suggestion or need assistance?
+            Send us a message and let us know how we can help
+            improve your LearnSphere experience.
+        </p>
+
+    </div>
+
+</section>
+
+<!-- CONTACT SECTION -->
+<section class="contact-section">
+
+    <div class="container">
+
+        <div class="text-center mb-5">
+
+            <span class="section-label">CONTACT US</span>
+
+            <h2 class="section-title">Let's Start a Conversation</h2>
+
+            <p class="section-description">
+                Our team is here to help with your questions and feedback.
+            </p>
+
+        </div>
+
+        <div class="row g-4">
+
+            <!-- CONTACT FORM -->
+            <div class="col-lg-7">
+
+                <div class="contact-card">
+
+                    <h3>Send Us a Message</h3>
+
+                    <p class="section-description mb-4">
+                        Fill out the form below with your details.
+                    </p>
+
+                    <div id="formMessage" class="alert d-none" role="alert"></div>
+
+                    <form id="contactForm">
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label" for="fullName">
+                                    Full Name
+                                </label>
+
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="fullName"
+                                    placeholder="Enter your name"
+                                    maxlength="80"
+                                    required
+                                >
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label" for="email">
+                                    Email Address
+                                </label>
+
+                                <input
+                                    type="email"
+                                    class="form-control"
+                                    id="email"
+                                    placeholder="Enter your email"
+                                    maxlength="120"
+                                    required
+                                >
+
+                            </div>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label" for="subject">
+                                Subject
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="subject"
+                                placeholder="What is your message about?"
+                                maxlength="120"
+                                required
+                            >
+
+                        </div>
+
+                        <div class="mb-4">
+
+                            <label class="form-label" for="message">
+                                Your Message
+                            </label>
+
+                            <textarea
+                                class="form-control"
+                                id="message"
+                                placeholder="Write your message here..."
+                                maxlength="2000"
+                                required
+                            ></textarea>
+
+                        </div>
+
+                        <button type="submit" class="primary-btn w-100" id="sendBtn">
+                            <i class="bi bi-send"></i> Send Message
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            <!-- CONTACT INFORMATION -->
+            <div class="col-lg-5">
+
+                <div class="contact-info">
+
+                    <h3>Contact Information</h3>
+
+                    <p>
+                        You can reach out to us through the information below.
+                        We appreciate your feedback and suggestions.
+                    </p>
+
+                    <div class="info-item">
+
+                        <div class="info-icon">
+                            <i class="bi bi-envelope"></i>
+                        </div>
+
+                        <div>
+                            <h6>Email Us</h6>
+                            <p>support@learnsphere.com</p>
+                        </div>
+
+                    </div>
+
+                    <div class="info-item">
+
+                        <div class="info-icon">
+                            <i class="bi bi-clock"></i>
+                        </div>
+
+                        <div>
+                            <h6>Working Hours</h6>
+                            <p>Monday - Friday</p>
+                            <p>9:00 AM - 5:00 PM</p>
+                        </div>
+
+                    </div>
+
+                    <div class="info-item">
+
+                        <div class="info-icon">
+                            <i class="bi bi-mortarboard"></i>
+                        </div>
+
+                        <div>
+                            <h6>Platform</h6>
+                            <p>LearnSphere Learning Management System</p>
+                        </div>
+
+                    </div>
+
+                    <div class="social-links">
+
+                        <a href="#" aria-label="Facebook">
+                            <i class="bi bi-facebook"></i>
+                        </a>
+
+                        <a href="#" aria-label="Instagram">
+                            <i class="bi bi-instagram"></i>
+                        </a>
+
+                        <a href="#" aria-label="LinkedIn">
+                            <i class="bi bi-linkedin"></i>
+                        </a>
+
+                        <a href="#" aria-label="Twitter">
+                            <i class="bi bi-twitter-x"></i>
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- FAQ SECTION -->
+<section class="faq-section">
+
+    <div class="container">
+
+        <div class="text-center mb-5">
+
+            <span class="section-label">HELP CENTER</span>
+
+            <h2 class="section-title">Frequently Asked Questions</h2>
+
+            <p class="section-description">
+                Find answers to some common questions about LearnSphere.
+            </p>
+
+        </div>
+
+        <div class="row justify-content-center">
+
+            <div class="col-lg-9">
+
+                <div class="accordion" id="faqAccordion">
+
+                    <div class="accordion-item">
+
+                        <h2 class="accordion-header">
+                            <button class="accordion-button" type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#faqOne">
+                                What is LearnSphere?
+                            </button>
+                        </h2>
+
+                        <div id="faqOne" class="accordion-collapse collapse show"
+                            data-bs-parent="#faqAccordion">
+
+                            <div class="accordion-body">
+                                LearnSphere is an online Learning Management System
+                                where students can access courses, lessons,
+                                assignments and quizzes.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="accordion-item">
+
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#faqTwo">
+                                How can I enroll in a course?
+                            </button>
+                        </h2>
+
+                        <div id="faqTwo" class="accordion-collapse collapse"
+                            data-bs-parent="#faqAccordion">
+
+                            <div class="accordion-body">
+                                Create a student account, log in and visit
+                                the Courses page. You can browse available
+                                courses and enroll in a course.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="accordion-item">
+
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#faqThree">
+                                Can instructors create their own courses?
+                            </button>
+                        </h2>
+
+                        <div id="faqThree" class="accordion-collapse collapse"
+                            data-bs-parent="#faqAccordion">
+
+                            <div class="accordion-body">
+                                Yes. Registered instructors can use their
+                                dashboard to create courses, add lessons,
+                                manage assignments and create quizzes.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="accordion-item">
+
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#faqFour">
+                                How can I check my quiz results?
+                            </button>
+                        </h2>
+
+                        <div id="faqFour" class="accordion-collapse collapse"
+                            data-bs-parent="#faqAccordion">
+
+                            <div class="accordion-body">
+                                Students can visit the Quiz Results section
+                                from their dashboard to review their
+                                submitted quiz results.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="accordion-item">
+
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#faqFive">
+                                What if I need technical support?
+                            </button>
+                        </h2>
+
+                        <div id="faqFive" class="accordion-collapse collapse"
+                            data-bs-parent="#faqAccordion">
+
+                            <div class="accordion-body">
+                                You can use the contact form on this page
+                                to send your question or feedback.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- FOOTER -->
+<footer>
+
+    <div class="container">
+
+        <div class="row align-items-center text-center text-md-start">
+
+            <div class="col-md-6">
+
+                <a class="navbar-brand text-decoration-none" href="index.html">
+                    <span class="brand-icon">
+                        <i class="bi bi-mortarboard-fill"></i>
+                    </span>
+                    LearnSphere<span class="brand-dot">.</span>
+                </a>
+
+                <p class="footer-text">
+                    Learn today. Lead tomorrow.
+                </p>
+
+            </div>
+
+            <div class="col-md-6 text-md-end mt-3 mt-md-0">
+
+                <div class="footer-links">
+                    <a href="index.html">Home</a>
+                    <a href="courses.html">Courses</a>
+                    <a href="about.html">About</a>
+                    <a href="contact.html">Contact</a>
+                    <a href="login.html">Login</a>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="copyright">
+            © 2026 LearnSphere LMS. All rights reserved.
+        </div>
+
+    </div>
+
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    const contactForm = document.getElementById("contactForm");
+    const formMessage = document.getElementById("formMessage");
+    const sendBtn = document.getElementById("sendBtn");
+
+    contactForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        formMessage.className = "alert alert-info";
+        formMessage.textContent =
+            "Your form design is ready, but message sending is not connected yet. Please connect a backend contact API to receive messages.";
+
+        sendBtn.disabled = true;
+        sendBtn.innerHTML = '<i class="bi bi-check-circle"></i> Demo Form Submitted';
+
+        contactForm.reset();
+
+        setTimeout(function() {
+            sendBtn.disabled = false;
+            sendBtn.innerHTML = '<i class="bi bi-send"></i> Send Message';
+        }, 3000);
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,423 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | LearnSphere LMS</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #f5f6fa;
+            font-family: 'Outfit', sans-serif;
+            color: #252543;
+        }
+
+        .sidebar {
+            width: 250px;
+            min-height: 100vh;
+            background: #202044;
+            color: white;
+            position: fixed;
+            padding: 28px 18px;
+        }
+
+        .brand {
+            font-size: 25px;
+            font-weight: 800;
+            margin: 0 0 38px 12px;
+        }
+
+        .brand span { color: #a99cff; }
+
+        .nav-link {
+            color: #c5c5dc;
+            padding: 13px 15px;
+            margin-bottom: 8px;
+            border-radius: 10px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            text-decoration: none;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: #393963;
+            color: white;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 40px;
+        }
+
+        .page-title {
+            font-size: 30px;
+            font-weight: 700;
+        }
+
+        .subtitle { color: #85859b; }
+
+        .profile-card, .info-card {
+            background: white;
+            border: 1px solid #ececf3;
+            border-radius: 16px;
+            padding: 28px;
+        }
+
+        .profile-header {
+            text-align: center;
+            padding: 25px 15px;
+        }
+
+        .avatar {
+            width: 105px;
+            height: 105px;
+            border-radius: 50%;
+            background: #e9e4ff;
+            color: #6256d9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 40px;
+            font-weight: 700;
+            margin: 0 auto 16px;
+        }
+
+        .profile-name {
+            font-size: 23px;
+            font-weight: 700;
+        }
+
+        .role-badge {
+            display: inline-block;
+            background: #e9e4ff;
+            color: #6256d9;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-control {
+            padding: 12px;
+            border-radius: 9px;
+            border: 1px solid #e4e4ed;
+        }
+
+        .form-control:focus {
+            border-color: #6256d9;
+            box-shadow: 0 0 0 3px rgba(98,86,217,.1);
+        }
+
+        .save-btn {
+            background: #6256d9;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 9px;
+            font-weight: 600;
+        }
+
+        .save-btn:hover {
+            background: #4940b5;
+        }
+
+        .save-btn:disabled {
+            opacity: .65;
+            cursor: not-allowed;
+        }
+
+        .account-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid #eeeeF5;
+            gap: 12px;
+        }
+
+        .account-item:last-child { border-bottom: none; }
+
+        .account-label { color: #85859b; }
+
+        @media(max-width: 768px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                min-height: auto;
+            }
+
+            .sidebar .nav { display: flex; flex-wrap: wrap; }
+
+            .main-content {
+                margin-left: 0;
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">Learn<span>Sphere</span></div>
+
+        <nav class="nav flex-column">
+            <a href="dashboard.html" class="nav-link">
+                <i class="bi bi-grid"></i> Dashboard
+            </a>
+
+            <a href="my-courses.html" class="nav-link">
+                <i class="bi bi-book"></i> My Courses
+            </a>
+
+            <a href="learning.html" class="nav-link">
+                <i class="bi bi-play-circle"></i> Learning
+            </a>
+
+            <a href="assignments.html" class="nav-link">
+                <i class="bi bi-journal-check"></i> Assignments
+            </a>
+
+            <a href="quizes.html" class="nav-link">
+                <i class="bi bi-patch-question"></i> Quizzes
+            </a>
+
+            <a href="profile.html" class="nav-link active">
+                <i class="bi bi-person"></i> My Profile
+            </a>
+
+            <a href="../index.html" class="nav-link mt-4" onclick="logout()">
+                <i class="bi bi-box-arrow-left"></i> Logout
+            </a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="mb-4">
+            <h1 class="page-title">My Profile</h1>
+            <p class="subtitle">Manage your personal information and account.</p>
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-lg-4">
+                <div class="profile-card profile-header">
+
+                    <div class="avatar" id="avatar">S</div>
+
+                    <h4 class="profile-name" id="profileName">Loading...</h4>
+
+                    <p class="text-muted mb-3" id="profileEmail">Loading...</p>
+
+                    <span class="role-badge" id="profileRole">Student</span>
+
+                </div>
+
+                <div class="info-card mt-4">
+                    <h5 class="section-title">Account Information</h5>
+
+                    <div class="account-item">
+                        <span class="account-label">Account Type</span>
+                        <strong id="accountType">Student</strong>
+                    </div>
+
+                    <div class="account-item">
+                        <span class="account-label">Platform</span>
+                        <strong>LearnSphere LMS</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="info-card">
+
+                    <h5 class="section-title">Personal Information</h5>
+
+                    <div id="messageBox"></div>
+
+                    <form id="profileForm">
+
+                        <div class="mb-3">
+                            <label class="form-label" for="fullName">Full Name</label>
+                            <input type="text" class="form-control" id="fullName" required minlength="2">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="email">Email Address</label>
+                            <input type="email" class="form-control" id="email" readonly>
+                            <small class="text-muted">Email cannot be changed here.</small>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label" for="role">Account Role</label>
+                            <input type="text" class="form-control" id="role" readonly>
+                        </div>
+
+                        <button type="submit" class="save-btn" id="saveBtn">
+                            <i class="bi bi-check-circle"></i> Save Changes
+                        </button>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <script>
+        const API_URL = "http://localhost:5000/api/auth";
+
+        const token = localStorage.getItem("token");
+
+        const profileForm = document.getElementById("profileForm");
+        const messageBox = document.getElementById("messageBox");
+        const saveBtn = document.getElementById("saveBtn");
+
+        if (!token) {
+            window.location.href = "../login.html";
+        }
+
+        function showMessage(message, type) {
+            messageBox.innerHTML = `
+                <div class="alert alert-${type}">
+                    ${message}
+                </div>
+            `;
+        }
+
+        function displayProfile(user) {
+            document.getElementById("profileName").textContent =
+                user.fullName || "Student";
+
+            document.getElementById("profileEmail").textContent =
+                user.email || "";
+
+            document.getElementById("avatar").textContent =
+                (user.fullName || "S").charAt(0).toUpperCase();
+
+            document.getElementById("profileRole").textContent =
+                user.role || "student";
+
+            document.getElementById("fullName").value =
+                user.fullName || "";
+
+            document.getElementById("email").value =
+                user.email || "";
+
+            document.getElementById("role").value =
+                user.role || "student";
+
+            document.getElementById("accountType").textContent =
+                user.role || "student";
+        }
+
+        async function loadProfile() {
+            try {
+                const response = await fetch(`${API_URL}/me`, {
+                    method: "GET",
+                    cache: "no-store",
+                    headers: {
+                        "Authorization": `Bearer ${token}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        logout();
+                        return;
+                    }
+
+                    throw new Error(data.message || "Unable to load profile");
+                }
+
+                displayProfile(data.user);
+
+                localStorage.setItem("user", JSON.stringify(data.user));
+
+            } catch (error) {
+                showMessage(error.message, "danger");
+            }
+        }
+
+        profileForm.addEventListener("submit", async function(e) {
+            e.preventDefault();
+
+            const fullName = document.getElementById("fullName").value.trim();
+
+            if (fullName.length < 2) {
+                showMessage("Name must contain at least 2 characters.", "warning");
+                return;
+            }
+
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Saving...';
+
+            try {
+                const response = await fetch(`${API_URL}/profile`, {
+                    method: "PUT",
+                    cache: "no-store",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ fullName })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || "Unable to update profile");
+                }
+
+                displayProfile(data.user);
+
+                localStorage.setItem("user", JSON.stringify(data.user));
+
+                showMessage(data.message || "Profile updated successfully!", "success");
+
+            } catch (error) {
+                showMessage(error.message, "danger");
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = '<i class="bi bi-check-circle"></i> Save Changes';
+            }
+        });
+
+        function logout() {
+            localStorage.removeItem("token");
+            localStorage.removeItem("user");
+            window.location.href = "../login.html";
+        }
+
+        if (token) {
+            loadProfile();
+        }
+    </script>
+
+</body>
+</html>

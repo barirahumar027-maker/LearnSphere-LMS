@@ -7,16 +7,18 @@ const {
     getAllCourses,
     getCourseById,
     updateCourse,
-    deleteCourse
+    deleteCourse,
+    getMyCourses
 } = require("../controllers/courseController");
 
 const protect = require("../middleware/authMiddleware");
 
 // PUBLIC ROUTES
 router.get("/", getAllCourses);
-router.get("/:id", getCourseById);
 
 // PROTECTED ROUTES
+router.get("/my-courses", protect, getMyCourses);
+router.get("/:id", getCourseById);
 router.post("/", protect, createCourse);
 router.put("/:id", protect, updateCourse);
 router.delete("/:id", protect, deleteCourse);

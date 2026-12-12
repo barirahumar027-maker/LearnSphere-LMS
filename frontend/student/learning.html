@@ -1,0 +1,633 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning | LearnSphere LMS</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f5f6fa;
+            font-family: 'Outfit', sans-serif;
+            color: #252543;
+        }
+
+        .sidebar {
+            width: 250px;
+            min-height: 100vh;
+            background: #202044;
+            color: white;
+            position: fixed;
+            padding: 28px 18px;
+        }
+
+        .brand {
+            font-size: 25px;
+            font-weight: 800;
+            margin: 0 0 38px 12px;
+        }
+
+        .brand span {
+            color: #a99cff;
+        }
+
+        .nav-link {
+            color: #c5c5dc;
+            padding: 13px 15px;
+            margin-bottom: 8px;
+            border-radius: 10px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            text-decoration: none;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #393963;
+            color: white;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 40px;
+        }
+
+        .page-title {
+            font-size: 30px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #85859b;
+        }
+
+        .content-card {
+            background: white;
+            border: 1px solid #ececf3;
+            border-radius: 16px;
+            padding: 25px;
+        }
+
+        .lesson-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 17px 12px;
+            border-bottom: 1px solid #eeeeF5;
+        }
+
+        .lesson-item:last-child {
+            border-bottom: none;
+        }
+
+        .lesson-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .lesson-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            background: #e9e4ff;
+            color: #6256d9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            flex-shrink: 0;
+        }
+
+        .lesson-name {
+            font-weight: 600;
+        }
+
+        .lesson-time {
+            font-size: 12px;
+            color: #85859b;
+        }
+
+        .play-btn {
+            background: #6256d9;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .play-btn:hover {
+            background: #4940b5;
+        }
+
+        .video-placeholder {
+            min-height: 280px;
+            background: #202044;
+            border-radius: 14px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            text-align: center;
+            padding: 25px;
+        }
+
+        .video-placeholder i {
+            font-size: 55px;
+            color: #a99cff;
+            margin-bottom: 15px;
+        }
+
+        .progress {
+            height: 8px;
+            background: #eeeeF5;
+        }
+
+        .progress-bar {
+            background: #6256d9;
+        }
+
+        .course-select {
+            border: 1px solid #e4e4ed;
+            border-radius: 9px;
+            padding: 10px 14px;
+            width: 100%;
+        }
+
+        .empty-message {
+            color: #85859b;
+            padding: 20px 10px;
+            text-align: center;
+        }
+
+        @media(max-width: 768px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                min-height: auto;
+            }
+
+            .sidebar .nav {
+                display: flex;
+                flex-wrap: wrap;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="brand">Learn<span>Sphere</span></div>
+
+        <nav class="nav flex-column">
+
+            <a href="dashboard.html" class="nav-link">
+                <i class="bi bi-grid"></i> Dashboard
+            </a>
+
+            <a href="my-courses.html" class="nav-link">
+                <i class="bi bi-book"></i> My Courses
+            </a>
+
+            <a href="learning.html" class="nav-link active">
+                <i class="bi bi-play-circle"></i> Learning
+            </a>
+
+            <a href="assignments.html" class="nav-link">
+                <i class="bi bi-journal-check"></i> Assignments
+            </a>
+
+            <a href="quizes.html" class="nav-link">
+                <i class="bi bi-patch-question"></i> Quizzes
+            </a>
+
+            <a href="profile.html" class="nav-link">
+                <i class="bi bi-person"></i> My Profile
+            </a>
+
+            <a href="../index.html" class="nav-link mt-4" onclick="logout()">
+                <i class="bi bi-box-arrow-left"></i> Logout
+            </a>
+
+        </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <div class="mb-4">
+            <h1 class="page-title">My Learning</h1>
+            <p class="subtitle">
+                Continue your lessons and improve your skills.
+            </p>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- LEFT SIDE -->
+            <div class="col-lg-7">
+
+                <div class="content-card">
+
+                    <h5 class="fw-bold mb-3">Select Your Course</h5>
+
+                    <select class="course-select mb-4" id="courseSelect">
+                        <option value="">Loading your courses...</option>
+                    </select>
+
+                    <div class="video-placeholder">
+
+                        <i class="bi bi-play-circle"></i>
+
+                        <h4 id="videoTitle">My Learning</h4>
+
+                        <p class="mb-0" id="videoMessage">
+                            Select a lesson to start learning.
+                        </p>
+
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4 mb-2">
+                        <strong>Course Progress</strong>
+                        <span id="progressText">0%</span>
+                    </div>
+
+                    <div class="progress">
+                        <div
+                            class="progress-bar"
+                            id="progressBar"
+                            style="width: 0%">
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- RIGHT SIDE -->
+            <div class="col-lg-5">
+
+                <div class="content-card">
+
+                    <h5 class="fw-bold mb-3">Course Lessons</h5>
+
+                    <div id="lessonList">
+                        <div class="empty-message">
+                            Loading lessons...
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- JAVASCRIPT -->
+    <script>
+
+        const API_URL = "http://localhost:5000/api";
+
+        const token = localStorage.getItem("token");
+
+        let enrolledCourses = [];
+        let currentLessons = [];
+
+        let completedLessons = JSON.parse(
+            localStorage.getItem("completedLessons") || "{}"
+        );
+
+        const courseSelect = document.getElementById("courseSelect");
+        const lessonList = document.getElementById("lessonList");
+
+        // ESCAPE HTML
+        function escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>"']/g, char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[char]);
+        }
+
+        // LOAD ENROLLED COURSES
+        async function loadMyCourses() {
+
+            if (!token) {
+                courseSelect.innerHTML =
+                    '<option value="">Please login first</option>';
+
+                lessonList.innerHTML =
+                    '<div class="empty-message">Please login to view your lessons.</div>';
+
+                return;
+            }
+
+            try {
+
+                const response = await fetch(
+                    `${API_URL}/enrollments/my-courses`,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`
+                        }
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.message || "Unable to load courses"
+                    );
+                }
+
+                enrolledCourses = (data.enrollments || []).filter(
+                    item => item.course
+                );
+
+                if (enrolledCourses.length === 0) {
+
+                    courseSelect.innerHTML =
+                        '<option value="">No enrolled courses</option>';
+
+                    lessonList.innerHTML =
+                        '<div class="empty-message">You have not enrolled in any course yet.</div>';
+
+                    return;
+                }
+
+                courseSelect.innerHTML = enrolledCourses.map(enrollment => `
+                    <option value="${enrollment._id}">
+                        ${escapeHTML(enrollment.course.title)}
+                    </option>
+                `).join("");
+
+                await loadCourseLessons();
+
+            } catch (error) {
+
+                courseSelect.innerHTML =
+                    '<option value="">Unable to load courses</option>';
+
+                lessonList.innerHTML =
+                    `<div class="empty-message">${escapeHTML(error.message)}</div>`;
+
+            }
+        }
+
+        // LOAD LESSONS FOR SELECTED COURSE
+        async function loadCourseLessons() {
+
+            const enrollment = enrolledCourses.find(
+                item => item._id === courseSelect.value
+            );
+
+            if (!enrollment) return;
+
+            const course = enrollment.course;
+
+            document.getElementById("videoTitle").textContent =
+                course.title;
+
+            document.getElementById("videoMessage").textContent =
+                "Select a lesson to start learning.";
+
+            lessonList.innerHTML =
+                '<div class="empty-message">Loading lessons...</div>';
+
+            currentLessons = [];
+
+            updateProgress();
+
+            try {
+
+                const response = await fetch(
+                    `${API_URL}/lessons/course/${course._id}`,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`
+                        }
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.message || "Unable to load lessons"
+                    );
+                }
+
+                currentLessons = data.lessons || [];
+
+                renderLessons();
+
+            } catch (error) {
+
+                lessonList.innerHTML =
+                    `<div class="empty-message">${escapeHTML(error.message)}</div>`;
+
+            }
+        }
+
+        // DISPLAY LESSONS
+        function renderLessons() {
+
+            if (currentLessons.length === 0) {
+
+                lessonList.innerHTML =
+                    '<div class="empty-message">No published lessons available yet.</div>';
+
+                updateProgress();
+
+                return;
+            }
+
+            lessonList.innerHTML = currentLessons.map(lesson => {
+
+                const isCompleted = !!completedLessons[lesson._id];
+
+                return `
+                    <div class="lesson-item">
+
+                        <div class="lesson-left">
+
+                            <div class="lesson-icon">
+                                <i class="bi ${
+                                    isCompleted
+                                    ? "bi-check-circle-fill"
+                                    : "bi-play-fill"
+                                }"></i>
+                            </div>
+
+                            <div>
+                                <div class="lesson-name">
+                                    ${escapeHTML(lesson.title)}
+                                </div>
+
+                                <div class="lesson-time">
+                                    ${Number(lesson.duration) || 0} min
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <button
+                            class="play-btn"
+                            onclick="completeLesson('${lesson._id}')">
+
+                            ${isCompleted ? "Completed" : "Start"}
+
+                        </button>
+
+                    </div>
+                `;
+
+            }).join("");
+
+            updateProgress();
+        }
+
+        // COMPLETE LESSON
+        async function completeLesson(lessonId) {
+
+            const lesson = currentLessons.find(
+                item => item._id === lessonId
+            );
+
+            if (!lesson) return;
+
+            completedLessons[lessonId] = true;
+
+            localStorage.setItem(
+                "completedLessons",
+                JSON.stringify(completedLessons)
+            );
+
+            document.getElementById("videoTitle").textContent =
+                lesson.title;
+
+            document.getElementById("videoMessage").textContent =
+                lesson.description ||
+                "You have selected this lesson. Video content is not available yet.";
+
+            renderLessons();
+
+            // UPDATE COURSE PROGRESS IN BACKEND
+            const enrollment = enrolledCourses.find(
+                item => item._id === courseSelect.value
+            );
+
+            if (!enrollment || currentLessons.length === 0) return;
+
+            const completedCount = currentLessons.filter(
+                item => completedLessons[item._id]
+            ).length;
+
+            const progress = Math.round(
+                (completedCount / currentLessons.length) * 100
+            );
+
+            try {
+
+                const response = await fetch(
+                    `${API_URL}/enrollments/${enrollment._id}/progress`,
+                    {
+                        method: "PUT",
+
+                        headers: {
+                            "Content-Type": "application/json",
+                            Authorization: `Bearer ${token}`
+                        },
+
+                        body: JSON.stringify({ progress })
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.message || "Progress update failed"
+                    );
+                }
+
+                enrollment.progress = progress;
+
+            } catch (error) {
+
+                console.error(
+                    "Progress update error:",
+                    error.message
+                );
+
+            }
+        }
+
+        // UPDATE PROGRESS BAR
+        function updateProgress() {
+
+            const total = currentLessons.length;
+
+            const completed = currentLessons.filter(
+                lesson => completedLessons[lesson._id]
+            ).length;
+
+            const percentage = total
+                ? Math.round((completed / total) * 100)
+                : 0;
+
+            document.getElementById("progressText").textContent =
+                percentage + "%";
+
+            document.getElementById("progressBar").style.width =
+                percentage + "%";
+        }
+
+        // COURSE CHANGE
+        courseSelect.addEventListener(
+            "change",
+            loadCourseLessons
+        );
+
+        // LOGOUT
+        function logout() {
+
+            localStorage.removeItem("token");
+            localStorage.removeItem("user");
+
+        }
+
+        // INITIALIZE PAGE
+        loadMyCourses();
+
+    </script>
+
+</body>
+</html>

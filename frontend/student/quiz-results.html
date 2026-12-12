@@ -1,0 +1,559 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Results | LearnSphere LMS</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f4f5fa;
+            color: #202044;
+        }
+
+        .sidebar {
+            width: 333px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #202044;
+            padding: 35px 19px;
+            color: white;
+        }
+
+        .logo {
+            font-size: 30px;
+            font-weight: 800;
+            margin: 5px 16px 55px;
+            color: white;
+        }
+
+        .logo span {
+            color: #a18aff;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 17px;
+            padding: 17px 20px;
+            margin-bottom: 9px;
+            color: #d6d6ec;
+            text-decoration: none;
+            border-radius: 12px;
+            font-size: 17px;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #3b3b68;
+            color: white;
+        }
+
+        .sidebar a i {
+            width: 20px;
+        }
+
+        .logout {
+            position: absolute;
+            bottom: 35px;
+            width: calc(100% - 38px);
+        }
+
+        .main-content {
+            margin-left: 333px;
+            padding: 50px 55px;
+        }
+
+        .page-title {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #85859f;
+            font-size: 17px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 18px;
+            padding: 25px;
+            border: 1px solid #e9e9f1;
+            height: 100%;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: #efedff;
+            color: #6657db;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card h3 {
+            font-size: 29px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            color: #85859f;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .history-card {
+            background: white;
+            border: 1px solid #e9e9f1;
+            border-radius: 18px;
+            padding: 28px;
+            margin-top: 30px;
+        }
+
+        .history-card h4 {
+            font-size: 21px;
+            font-weight: 700;
+            margin-bottom: 22px;
+        }
+
+        .table th {
+            color: #85859f;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 16px 12px;
+            background: #fafaff;
+            white-space: nowrap;
+        }
+
+        .table td {
+            padding: 18px 12px;
+            vertical-align: middle;
+            font-size: 14px;
+        }
+
+        .score {
+            font-weight: 700;
+            color: #6657db;
+        }
+
+        .percentage {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: #e7f8ee;
+            color: #23834b;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .percentage.low {
+            background: #fff0e9;
+            color: #c45d32;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 55px 15px;
+            color: #85859f;
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            color: #aaa0ed;
+            margin-bottom: 18px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #85859f;
+        }
+
+        .error-message {
+            color: #c0392b;
+            text-align: center;
+            padding: 25px;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 230px;
+            }
+
+            .main-content {
+                margin-left: 230px;
+                padding: 35px 25px;
+            }
+
+            .logo {
+                font-size: 23px;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 15px;
+            }
+
+            .logo {
+                margin: 5px 10px 15px;
+            }
+
+            .sidebar a {
+                display: inline-flex;
+                padding: 10px;
+                font-size: 13px;
+                margin: 3px;
+            }
+
+            .logout {
+                position: relative;
+                bottom: auto;
+                width: auto;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 25px 15px;
+            }
+
+            .page-title {
+                font-size: 27px;
+            }
+
+            .history-card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+
+        <div class="logo">
+            Learn<span>Sphere</span>
+        </div>
+
+        <a href="dashboard.html">
+            <i class="fa-solid fa-border-all"></i> Dashboard
+        </a>
+
+        <a href="my-courses.html">
+            <i class="fa-solid fa-book-open"></i> My Courses
+        </a>
+
+        <a href="learning.html">
+            <i class="fa-regular fa-circle-play"></i> Learning
+        </a>
+
+        <a href="assignments.html">
+            <i class="fa-regular fa-rectangle-list"></i> Assignments
+        </a>
+
+        <a href="quizes.html">
+            <i class="fa-regular fa-circle-question"></i> Quizzes
+        </a>
+
+        <a href="quiz-results.html" class="active">
+            <i class="fa-solid fa-chart-column"></i> Quiz Results
+        </a>
+
+        <a href="profile.html">
+            <i class="fa-regular fa-user"></i> My Profile
+        </a>
+
+        <a href="#" class="logout" onclick="logout()">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+        </a>
+
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+        <h1 class="page-title">Quiz Results History</h1>
+
+        <p class="subtitle">
+            Track your quiz attempts and learning performance.
+        </p>
+
+        <!-- Statistics -->
+        <div class="row g-4">
+
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fa-solid fa-clipboard-check"></i>
+                    </div>
+                    <h3 id="totalAttempts">0</h3>
+                    <p>Total Attempts</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fa-solid fa-star"></i>
+                    </div>
+                    <h3 id="averageScore">0%</h3>
+                    <p>Average Percentage</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <h3 id="bestScore">0%</h3>
+                    <p>Best Percentage</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Results Table -->
+        <div class="history-card">
+
+            <h4>
+                <i class="fa-solid fa-clock-rotate-left me-2"></i>
+                My Quiz Attempts
+            </h4>
+
+            <div id="resultsContainer">
+
+                <div class="loading">
+                    <i class="fa-solid fa-spinner fa-spin me-2"></i>
+                    Loading quiz results...
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        const API_URL = "http://localhost:5000/api";
+
+        const token = localStorage.getItem("token");
+
+        // Check Login
+        if (!token) {
+            window.location.href = "../login.html";
+        }
+
+        // Logout
+        function logout() {
+            localStorage.removeItem("token");
+            localStorage.removeItem("user");
+            window.location.href = "../login.html";
+        }
+
+        // Format Date
+        function formatDate(date) {
+
+            if (!date) {
+                return "Not available";
+            }
+
+            return new Date(date).toLocaleDateString("en-US", {
+                year: "numeric",
+                month: "short",
+                day: "numeric"
+            });
+        }
+
+        // Load Quiz Results
+        async function loadQuizResults() {
+
+            const container = document.getElementById("resultsContainer");
+
+            try {
+
+                const response = await fetch(`${API_URL}/quizzes/my-results`, {
+                    method: "GET",
+                    headers: {
+                        "Authorization": `Bearer ${token}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+
+                    if (response.status === 401) {
+                        localStorage.removeItem("token");
+                        localStorage.removeItem("user");
+                        window.location.href = "../login.html";
+                        return;
+                    }
+
+                    throw new Error(data.message || "Unable to load quiz results.");
+                }
+
+                if (!data.success) {
+                    throw new Error(data.message || "Unable to load quiz results.");
+                }
+
+                const results = data.results || [];
+
+                // Update Statistics
+                document.getElementById("totalAttempts").textContent = results.length;
+
+                if (results.length > 0) {
+
+                    const totalPercentage = results.reduce(
+                        (sum, result) => sum + Number(result.percentage || 0),
+                        0
+                    );
+
+                    const average = totalPercentage / results.length;
+
+                    const best = Math.max(
+                        ...results.map(result => Number(result.percentage || 0))
+                    );
+
+                    document.getElementById("averageScore").textContent =
+                        `${average.toFixed(1)}%`;
+
+                    document.getElementById("bestScore").textContent =
+                        `${best.toFixed(1)}%`;
+
+                }
+
+                // Empty State
+                if (results.length === 0) {
+
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fa-solid fa-file-circle-question"></i>
+                            <h5>No Quiz Results Yet</h5>
+                            <p>Complete a quiz to see your results here.</p>
+                            <a href="quizes.html" class="btn btn-primary mt-2">
+                                Go to Quizzes
+                            </a>
+                        </div>
+                    `;
+
+                    return;
+                }
+
+                // Results Table
+                container.innerHTML = `
+
+                    <div class="table-responsive">
+
+                        <table class="table table-hover align-middle">
+
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Quiz Title</th>
+                                    <th>Score</th>
+                                    <th>Percentage</th>
+                                    <th>Submitted Date</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                ${results.map((result, index) => {
+
+                                    const percentage = Number(result.percentage || 0);
+
+                                    const quizTitle =
+                                        result.quiz?.title || "Quiz no longer available";
+
+                                    return `
+
+                                        <tr>
+
+                                            <td>${index + 1}</td>
+
+                                            <td>
+                                                <strong>${quizTitle}</strong>
+                                            </td>
+
+                                            <td>
+                                                <span class="score">
+                                                    ${result.score ?? 0} /
+                                                    ${result.totalMarks ?? 0}
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                <span class="percentage ${percentage < 50 ? "low" : ""}">
+                                                    ${percentage.toFixed(1)}%
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                ${formatDate(result.submittedAt)}
+                                            </td>
+
+                                        </tr>
+
+                                    `;
+
+                                }).join("")}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                `;
+
+            } catch (error) {
+
+                console.error("Quiz Results Error:", error);
+
+                container.innerHTML = `
+                    <div class="error-message">
+                        <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                        ${error.message}
+                    </div>
+                `;
+
+            }
+
+        }
+
+        // Initialize Page
+        loadQuizResults();
+
+    </script>
+
+</body>
+</html>

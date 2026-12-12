@@ -1,0 +1,716 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Courses | LearnSphere LMS</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #f5f6fb;
+            font-family: 'Outfit', sans-serif;
+            color: #20243a;
+        }
+
+        .sidebar {
+            width: 250px;
+            min-height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #171b36;
+            padding: 28px 18px;
+            color: white;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: 800;
+            margin: 0 10px 42px;
+        }
+
+        .brand span { color: #a99aff; }
+
+        .nav-label {
+            color: #9298b5;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin: 25px 12px 12px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 14px;
+            margin: 5px 0;
+            color: #c5c9dc;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: .2s;
+        }
+
+        .sidebar a:hover, .sidebar a.active {
+            background: #343858;
+            color: white;
+        }
+
+        .sidebar a.active { border-left: 3px solid #a99aff; }
+
+        .main {
+            margin-left: 250px;
+            padding: 35px 40px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .topbar h4 { font-weight: 700; margin: 0; }
+
+        .profile-icon {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: #e9e4ff;
+            color: #6552bd;
+            font-size: 20px;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-heading h2 { font-weight: 700; margin-bottom: 6px; }
+        .page-heading p { color: #85889c; margin: 0; }
+
+        .create-btn {
+            background: #514a89;
+            color: white;
+            text-decoration: none;
+            padding: 11px 17px;
+            border-radius: 9px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .create-btn:hover { background: #393366; color: white; }
+
+        .summary-card {
+            background: white;
+            border: 1px solid #ececf3;
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card h3 { font-size: 27px; font-weight: 700; margin: 0; }
+        .summary-card p { color: #85889c; margin: 4px 0 0; font-size: 14px; }
+
+        .course-card {
+            background: white;
+            border: 1px solid #ececf3;
+            border-radius: 15px;
+            padding: 23px;
+            height: 100%;
+            box-shadow: 0 5px 18px rgba(25, 28, 60, .035);
+        }
+
+        .course-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .category {
+            color: #7562d4;
+            background: #eeeaff;
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 20px;
+        }
+
+        .published { background: #e4f7ee; color: #21865c; }
+        .draft { background: #fff1df; color: #b87520; }
+
+        .course-card h5 {
+            font-weight: 700;
+            margin: 18px 0 8px;
+        }
+
+        .description {
+            color: #85889c;
+            font-size: 14px;
+            min-height: 42px;
+        }
+
+        .course-meta {
+            display: flex;
+            justify-content: space-between;
+            color: #777b91;
+            font-size: 13px;
+            margin: 17px 0;
+        }
+
+        .course-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-top: 1px solid #eeeef4;
+            padding-top: 17px;
+        }
+
+        .action-btn {
+            border: 0;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .edit-btn { background: #eeeaff; color: #6252b5; }
+        .publish-btn { background: #e4f7ee; color: #21865c; }
+        .delete-btn { background: #fff0f0; color: #c34b4b; }
+
+        .action-btn:hover { opacity: .8; }
+
+        .empty-state {
+            background: white;
+            padding: 45px 20px;
+            text-align: center;
+            border-radius: 15px;
+            color: #85889c;
+        }
+
+        .empty-state i { font-size: 42px; color: #8978dc; }
+        .empty-state h5 { color: #20243a; margin-top: 15px; font-weight: 700; }
+
+        .modal-content { border: 0; border-radius: 15px; }
+        .modal-header { border-bottom: 1px solid #eeeef4; }
+        .modal-title { font-weight: 700; }
+
+        .form-label { font-weight: 600; font-size: 14px; }
+
+        .form-control, .form-select {
+            border: 1px solid #e3e4ed;
+            border-radius: 9px;
+            padding: 11px 13px;
+            font-family: inherit;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #8978dc;
+            box-shadow: 0 0 0 3px rgba(137, 120, 220, .12);
+        }
+
+        .save-btn {
+            background: #514a89;
+            color: white;
+            border: 0;
+            border-radius: 8px;
+            padding: 10px 18px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 850px) {
+            .sidebar { width: 70px; padding: 25px 10px; }
+            .brand { font-size: 0; margin: 0 0 35px; }
+            .brand span { font-size: 22px; }
+            .sidebar a { justify-content: center; font-size: 0; }
+            .sidebar a i { font-size: 19px; }
+            .nav-label { display: none; }
+            .main { margin-left: 70px; padding: 25px 18px; }
+        }
+
+        @media (max-width: 576px) {
+            .page-heading { align-items: flex-start; flex-direction: column; }
+            .main { padding: 22px 14px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="brand">Learn<span>Sphere</span></div>
+
+    <div class="nav-label">Instructor Menu</div>
+
+    <a href="dashboard.html">
+        <i class="bi bi-grid"></i> Dashboard
+    </a>
+
+    <a href="create-course.html">
+        <i class="bi bi-plus-circle"></i> Create Course
+    </a>
+
+    <a href="manage-course.html" class="active">
+        <i class="bi bi-collection-play"></i> My Courses
+    </a>
+    <a href="manage-all-quizzes.html">
+    <i class="bi bi-patch-question"></i> Manage Quizzes
+    </a>
+    <div class="nav-label">Account</div>
+
+    <a href="../student/profile.html">
+        <i class="bi bi-person"></i> Profile
+    </a>
+
+    <a href="../login.html" onclick="logout()">
+        <i class="bi bi-box-arrow-right"></i> Logout
+    </a>
+</aside>
+
+<main class="main">
+
+    <div class="topbar">
+        <h4>My Courses</h4>
+        <div class="profile-icon"><i class="bi bi-person"></i></div>
+    </div>
+
+    <div class="page-heading">
+        <div>
+            <h2>Manage Your Courses</h2>
+            <p>View, update and manage all your learning content.</p>
+        </div>
+
+        <a href="create-course.html" class="create-btn">
+            <i class="bi bi-plus-lg me-1"></i> Create Course
+        </a>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="summary-card">
+                <h3 id="totalCourses">0</h3>
+                <p>Total Courses</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="summary-card">
+                <h3 id="publishedCourses">0</h3>
+                <p>Published Courses</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="summary-card">
+                <h3 id="draftCourses">0</h3>
+                <p>Draft Courses</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="messageBox" class="mb-3"></div>
+
+    <div class="row g-4" id="coursesContainer">
+        <div class="col-12">
+            <div class="empty-state">Loading your courses...</div>
+        </div>
+    </div>
+
+</main>
+
+<!-- EDIT COURSE MODAL -->
+<div class="modal fade" id="editCourseModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Course</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <form id="editCourseForm">
+
+                    <input type="hidden" id="editCourseId">
+
+                    <div class="mb-3">
+                        <label class="form-label" for="editTitle">Course Title</label>
+                        <input type="text" class="form-control" id="editTitle" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="editDescription">Description</label>
+                        <textarea class="form-control" id="editDescription" rows="4" required></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="editCategory">Category</label>
+                        <input type="text" class="form-control" id="editCategory" required>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label" for="editLevel">Level</label>
+                            <select class="form-select" id="editLevel">
+                                <option value="Beginner">Beginner</option>
+                                <option value="Intermediate">Intermediate</option>
+                                <option value="Advanced">Advanced</option>
+                            </select>
+                        </div>
+
+                        <div class="col-6 mb-3">
+                            <label class="form-label" for="editPrice">Price</label>
+                            <input type="number" class="form-control" id="editPrice"
+                                   min="0" step="0.01" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="editThumbnail">Thumbnail URL</label>
+                        <input type="url" class="form-control" id="editThumbnail">
+                    </div>
+
+                    <div id="editMessage"></div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-3">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+                        <button type="submit" class="save-btn" id="saveBtn">
+                            Save Changes
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    const API_URL = "http://localhost:5000/api";
+    const token = localStorage.getItem("token");
+
+    let coursesList = [];
+
+    const container = document.getElementById("coursesContainer");
+    const messageBox = document.getElementById("messageBox");
+    const editModal = new bootstrap.Modal(
+        document.getElementById("editCourseModal")
+    );
+
+    if (!token) {
+        window.location.href = "../login.html";
+    }
+
+    async function loadCourses() {
+        container.innerHTML = `
+            <div class="col-12">
+                <div class="empty-state">Loading your courses...</div>
+            </div>`;
+
+        try {
+            const response = await fetch(`${API_URL}/courses/my-courses`, {
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                },
+                cache: "no-store"
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Unable to load courses.");
+            }
+
+            coursesList = data.courses || [];
+
+            document.getElementById("totalCourses").textContent =
+                coursesList.length;
+
+            document.getElementById("publishedCourses").textContent =
+                coursesList.filter(course => course.isPublished).length;
+
+            document.getElementById("draftCourses").textContent =
+                coursesList.filter(course => !course.isPublished).length;
+
+            renderCourses();
+
+        } catch (error) {
+            container.innerHTML = `
+                <div class="col-12">
+                    <div class="empty-state text-danger">
+                        ${escapeHTML(error.message)}
+                    </div>
+                </div>`;
+        }
+    }
+
+    function renderCourses() {
+        if (coursesList.length === 0) {
+            container.innerHTML = `
+                <div class="col-12">
+                    <div class="empty-state">
+                        <i class="bi bi-journal-plus"></i>
+                        <h5>No Courses Found</h5>
+                        <p>You haven't created any courses yet.</p>
+                        <a href="create-course.html" class="create-btn">
+                            Create Your First Course
+                        </a>
+                    </div>
+                </div>`;
+            return;
+        }
+
+        container.innerHTML = coursesList.map(course => `
+            <div class="col-md-6 col-xl-4">
+                <div class="course-card">
+
+                    <div class="course-top">
+                        <span class="category">
+                            ${escapeHTML(course.category || "General")}
+                        </span>
+
+                        <span class="status ${course.isPublished ? "published" : "draft"}">
+                            ${course.isPublished ? "Published" : "Draft"}
+                        </span>
+                    </div>
+
+                    <h5>${escapeHTML(course.title)}</h5>
+
+                    <p class="description">
+                        ${escapeHTML(course.description || "No description available.")}
+                    </p>
+
+                    <div class="course-meta">
+                        <span>
+                            <i class="bi bi-bar-chart me-1"></i>
+                            ${escapeHTML(course.level || "Beginner")}
+                        </span>
+
+                        <span>
+                            <i class="bi bi-currency-dollar"></i>
+                            ${Number(course.price || 0).toFixed(2)}
+                        </span>
+                    </div>
+
+                    <div class="course-actions">
+                        
+                        <a href="manage-lessons.html?id=${course._id}"
+                        class="action-btn edit-btn text-decoration-none">
+                        <i class="bi bi-journal-text"></i> Manage Lessons
+                        </a>
+                         <a href="manage-assignments.html?id=${course._id}"
+                        class="action-btn edit-btn text-decoration-none">
+                        <i class="bi bi-file-earmark-text"></i> Manage Assignments
+                        </a>
+
+                         <a href="manage-quizzes.html?id=${course._id}"
+                         class="action-btn edit-btn text-decoration-none">
+                         <i class="bi bi-patch-question"></i> Manage Quizzes
+                        </a>
+
+                        <button class="action-btn edit-btn"
+                                onclick="openEdit('${course._id}')">
+                            <i class="bi bi-pencil"></i> Edit
+                        </button>
+
+                        <button class="action-btn publish-btn"
+                                onclick="togglePublish('${course._id}', ${!course.isPublished})">
+                            <i class="bi bi-${course.isPublished ? "eye-slash" : "eye"}"></i>
+                            ${course.isPublished ? "Unpublish" : "Publish"}
+                        </button>
+
+                        <button class="action-btn delete-btn"
+                                onclick="deleteCourse('${course._id}')">
+                            <i class="bi bi-trash"></i> Delete
+                        </button>
+
+                    </div>
+                </div>
+            </div>
+        `).join("");
+    }
+
+    function openEdit(id) {
+        const course = coursesList.find(item => item._id === id);
+
+        if (!course) return;
+
+        document.getElementById("editCourseId").value = course._id;
+        document.getElementById("editTitle").value = course.title || "";
+        document.getElementById("editDescription").value = course.description || "";
+        document.getElementById("editCategory").value = course.category || "";
+        document.getElementById("editLevel").value = course.level || "Beginner";
+        document.getElementById("editPrice").value = course.price ?? 0;
+        document.getElementById("editThumbnail").value = course.thumbnail || "";
+        document.getElementById("editMessage").innerHTML = "";
+
+        editModal.show();
+    }
+
+    document.getElementById("editCourseForm").addEventListener("submit", async function(e) {
+        e.preventDefault();
+
+        const id = document.getElementById("editCourseId").value;
+        const price = Number(document.getElementById("editPrice").value);
+        const saveBtn = document.getElementById("saveBtn");
+        const editMessage = document.getElementById("editMessage");
+
+        if (!Number.isFinite(price) || price < 0) {
+            editMessage.innerHTML =
+                '<div class="alert alert-danger">Please enter a valid price.</div>';
+            return;
+        }
+
+        const updatedData = {
+            title: document.getElementById("editTitle").value.trim(),
+            description: document.getElementById("editDescription").value.trim(),
+            category: document.getElementById("editCategory").value.trim(),
+            level: document.getElementById("editLevel").value,
+            price,
+            thumbnail: document.getElementById("editThumbnail").value.trim()
+        };
+
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Saving...";
+
+        try {
+            const response = await fetch(`${API_URL}/courses/${id}`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify(updatedData)
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Unable to update course.");
+            }
+
+            editModal.hide();
+            showMessage("Course updated successfully!", "success");
+            await loadCourses();
+
+        } catch (error) {
+            editMessage.innerHTML = `
+                <div class="alert alert-danger">${escapeHTML(error.message)}</div>`;
+        } finally {
+            saveBtn.disabled = false;
+            saveBtn.textContent = "Save Changes";
+        }
+    });
+
+    async function togglePublish(id, publishStatus) {
+        const action = publishStatus ? "publish" : "unpublish";
+
+        if (!confirm(`Are you sure you want to ${action} this course?`)) return;
+
+        try {
+            const response = await fetch(`${API_URL}/courses/${id}`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    isPublished: publishStatus
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Unable to change course status.");
+            }
+
+            showMessage(`Course ${action}ed successfully!`, "success");
+            await loadCourses();
+
+        } catch (error) {
+            showMessage(error.message, "danger");
+        }
+    }
+
+    async function deleteCourse(id) {
+        if (!confirm("Are you sure you want to delete this course? This action cannot be undone.")) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_URL}/courses/${id}`, {
+                method: "DELETE",
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Unable to delete course.");
+            }
+
+            showMessage("Course deleted successfully!", "success");
+            await loadCourses();
+
+        } catch (error) {
+            showMessage(error.message, "danger");
+        }
+    }
+
+    function showMessage(message, type) {
+        messageBox.innerHTML = `
+            <div class="alert alert-${type} alert-dismissible fade show">
+                ${escapeHTML(message)}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>`;
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char]);
+    }
+
+    function logout() {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+    }
+
+    loadCourses();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,302 @@
+ 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Quizzes | LearnSphere LMS</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #f5f6fb;
+            font-family: 'Outfit', sans-serif;
+            color: #20243a;
+        }
+
+        .sidebar {
+            width: 250px;
+            min-height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #171b36;
+            padding: 28px 18px;
+            color: white;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: 800;
+            margin: 0 10px 42px;
+        }
+
+        .brand span { color: #a99aff; }
+
+        .nav-label {
+            color: #9298b5;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin: 25px 12px 12px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 14px;
+            margin: 5px 0;
+            color: #c5c9dc;
+            text-decoration: none;
+            border-radius: 10px;
+        }
+
+        .sidebar a:hover, .sidebar a.active {
+            background: #343858;
+            color: white;
+        }
+
+        .sidebar a.active { border-left: 3px solid #a99aff; }
+
+        .main {
+            margin-left: 250px;
+            padding: 35px 40px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .topbar h3 { font-weight: 700; }
+
+        .course-card {
+            background: white;
+            border: 1px solid #ececf3;
+            border-radius: 15px;
+            padding: 24px;
+            height: 100%;
+            box-shadow: 0 5px 18px rgba(25,28,60,.035);
+        }
+
+        .course-icon {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            background: #eeeaff;
+            color: #7562d4;
+            border-radius: 12px;
+            font-size: 22px;
+            margin-bottom: 17px;
+        }
+
+        .course-card h5 {
+            font-weight: 700;
+            margin-bottom: 9px;
+        }
+
+        .course-card p {
+            color: #85889c;
+            font-size: 14px;
+            min-height: 42px;
+        }
+
+        .manage-btn {
+            display: inline-block;
+            padding: 10px 16px;
+            background: #6555b8;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .manage-btn:hover {
+            background: #51439a;
+            color: white;
+        }
+
+        .message {
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            text-align: center;
+            color: #85889c;
+        }
+
+        @media(max-width:850px) {
+            .sidebar { width: 70px; padding: 25px 10px; }
+            .brand { font-size: 0; margin: 0 0 35px; }
+            .brand span { font-size: 22px; }
+            .sidebar a { justify-content: center; font-size: 0; }
+            .sidebar a i { font-size: 19px; }
+            .nav-label { display: none; }
+            .main { margin-left: 70px; padding: 25px 18px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="brand">Learn<span>Sphere</span></div>
+
+    <div class="nav-label">Instructor Menu</div>
+
+    <a href="dashboard.html">
+        <i class="bi bi-grid"></i> Dashboard
+    </a>
+
+    <a href="create-course.html">
+        <i class="bi bi-plus-circle"></i> Create Course
+    </a>
+
+    <a href="manage-course.html">
+        <i class="bi bi-collection-play"></i> My Courses
+    </a>
+
+    <a href="manage-all-quizzes.html" class="active">
+        <i class="bi bi-patch-question"></i> Manage Quizzes
+    </a>
+
+    <div class="nav-label">Account</div>
+
+    <a href="../student/profile.html">
+        <i class="bi bi-person"></i> Profile
+    </a>
+
+    <a href="../login.html" onclick="logout()">
+        <i class="bi bi-box-arrow-right"></i> Logout
+    </a>
+</aside>
+
+<main class="main">
+
+    <div class="topbar">
+        <div>
+            <h3>Manage Quizzes</h3>
+            <p class="text-secondary mb-0">Select a course to manage its quizzes.</p>
+        </div>
+        <i class="bi bi-patch-question fs-2" style="color:#7562d4;"></i>
+    </div>
+
+    <div class="row g-4" id="coursesContainer">
+        <div class="col-12">
+            <div class="message">Loading your courses...</div>
+        </div>
+    </div>
+
+</main>
+
+<script>
+    const API_URL = "http://localhost:5000/api";
+    const token = localStorage.getItem("token");
+
+    const container = document.getElementById("coursesContainer");
+
+    if (!token) {
+        window.location.href = "../login.html";
+    }
+
+    async function loadCourses() {
+        try {
+            const response = await fetch(`${API_URL}/courses/my-courses`, {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                },
+                cache: "no-store"
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Unable to load courses.");
+            }
+
+            const courses = data.courses || [];
+
+            if (courses.length === 0) {
+                container.innerHTML = `
+                    <div class="col-12">
+                        <div class="message">
+                            <i class="bi bi-journal-x fs-1"></i>
+                            <h5 class="mt-3">No Courses Found</h5>
+                            <p>Create a course first to manage its quizzes.</p>
+                            <a href="create-course.html" class="manage-btn">
+                                Create Course
+                            </a>
+                        </div>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = courses.map(course => `
+                <div class="col-md-6 col-xl-4">
+                    <div class="course-card">
+                        <div class="course-icon">
+                            <i class="bi bi-book-half"></i>
+                        </div>
+
+                        <h5>${escapeHTML(course.title)}</h5>
+
+                        <p>${escapeHTML(course.description || "No description available.")}</p>
+
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <small class="text-secondary">
+                                ${escapeHTML(course.level || "Beginner")}
+                            </small>
+                            <span class="badge ${course.isPublished ? "bg-success" : "bg-secondary"}">
+                                ${course.isPublished ? "Published" : "Draft"}
+                            </span>
+                        </div>
+
+                        <a href="manage-quizzes.html?id=${encodeURIComponent(course._id)}"
+                           class="manage-btn">
+                            <i class="bi bi-patch-question me-1"></i>
+                            Manage Quizzes
+                        </a>
+                    </div>
+                </div>
+            `).join("");
+
+        } catch (error) {
+            container.innerHTML = `
+                <div class="col-12">
+                    <div class="message text-danger">
+                        ${escapeHTML(error.message)}
+                    </div>
+                </div>`;
+        }
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char]);
+    }
+
+    function logout() {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+    }
+
+    loadCourses();
+</script>
+
+</body>
+</html>

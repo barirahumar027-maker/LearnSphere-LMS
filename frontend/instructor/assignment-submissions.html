@@ -1,0 +1,649 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assignment Submissions | LearnSphere LMS</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #f5f6fa;
+            font-family: 'Outfit', sans-serif;
+            color: #252543;
+        }
+
+        .sidebar {
+            width: 250px;
+            min-height: 100vh;
+            background: #202044;
+            color: white;
+            position: fixed;
+            padding: 28px 18px;
+        }
+
+        .brand {
+            font-size: 25px;
+            font-weight: 800;
+            margin: 0 0 38px 12px;
+        }
+
+        .brand span { color: #a99cff; }
+
+        .nav-link {
+            color: #c5c5dc;
+            padding: 13px 15px;
+            margin-bottom: 8px;
+            border-radius: 10px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            text-decoration: none;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #393963;
+            color: white;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 40px;
+        }
+
+        .page-title {
+            font-size: 30px;
+            font-weight: 700;
+        }
+
+        .subtitle { color: #85859b; }
+
+        .stat-card,
+        .submission-card {
+            background: white;
+            border: 1px solid #ececf3;
+            border-radius: 15px;
+            padding: 22px;
+        }
+
+        .stat-number {
+            font-size: 27px;
+            font-weight: 800;
+        }
+
+        .stat-label {
+            color: #85859b;
+            font-size: 14px;
+        }
+
+        .submission-card {
+            margin-bottom: 20px;
+        }
+
+        .student-icon {
+            width: 45px;
+            height: 45px;
+            background: #e9e4ff;
+            color: #6256d9;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .student-name {
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .info-text {
+            color: #85859b;
+            font-size: 13px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-submitted {
+            background: #fff0d7;
+            color: #b7791f;
+        }
+
+        .status-graded {
+            background: #e0f5e8;
+            color: #27834a;
+        }
+
+        .submission-text {
+            background: #f8f8fc;
+            border-radius: 10px;
+            padding: 15px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            font-size: 14px;
+        }
+
+        .grade-btn {
+            background: #6256d9;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 18px;
+        }
+
+        .grade-btn:hover {
+            background: #4940b5;
+            color: white;
+        }
+
+        .grade-btn:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .form-control {
+            border-radius: 9px;
+            padding: 10px 12px;
+        }
+
+        @media(max-width: 768px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                min-height: auto;
+            }
+
+            .sidebar .nav {
+                display: flex;
+                flex-wrap: wrap;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">Learn<span>Sphere</span></div>
+
+        <nav class="nav flex-column">
+            <a href="dashboard.html" class="nav-link">
+                <i class="bi bi-grid"></i> Dashboard
+            </a>
+
+            <a href="create-course.html" class="nav-link">
+                <i class="bi bi-plus-circle"></i> Create Course
+            </a>
+
+            <a href="manage-course.html" class="nav-link">
+                <i class="bi bi-book"></i> My Courses
+            </a>
+
+            <a href="../student/profile.html" class="nav-link">
+                <i class="bi bi-person"></i> My Profile
+            </a>
+
+            <a href="../index.html" class="nav-link mt-4" onclick="logout()">
+                <i class="bi bi-box-arrow-left"></i> Logout
+            </a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="mb-4">
+            <h1 class="page-title">Assignment Submissions</h1>
+            <p class="subtitle">
+                Review student work, assign marks and provide feedback.
+            </p>
+        </div>
+
+        <div id="messageBox"></div>
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-label">Total Submissions</div>
+                    <div class="stat-number" id="totalSubmissions">0</div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-label">Graded</div>
+                    <div class="stat-number text-success" id="gradedCount">0</div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-label">Pending Review</div>
+                    <div class="stat-number text-warning" id="pendingCount">0</div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+            <div>
+                <h5 class="fw-bold mb-1" id="assignmentTitle">
+                    Loading assignment...
+                </h5>
+                <p class="subtitle mb-0" id="assignmentDetails"></p>
+            </div>
+
+            <button class="btn btn-outline-secondary" onclick="loadSubmissions()">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+            </button>
+        </div>
+
+        <div id="submissionsList">
+            <div class="text-center py-5">
+                <div class="spinner-border text-primary"></div>
+                <p class="text-muted mt-3">Loading submissions...</p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Grade Modal -->
+    <div class="modal fade" id="gradeModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4">
+
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Grade Assignment</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <p class="fw-semibold" id="gradeStudentName"></p>
+
+                    <div class="mb-3">
+                        <label class="form-label">Marks Obtained</label>
+                        <input
+                            type="number"
+                            class="form-control"
+                            id="marksObtained"
+                            min="0"
+                            step="any"
+                            placeholder="Enter marks"
+                        >
+                        <small class="text-muted" id="maximumMarks"></small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Feedback</label>
+                        <textarea
+                            class="form-control"
+                            id="feedback"
+                            rows="4"
+                            placeholder="Write feedback for the student..."
+                        ></textarea>
+                    </div>
+
+                    <div id="gradeMessage"></div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-light" data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button class="grade-btn" id="saveGradeBtn" onclick="saveGrade()">
+                        Save Grade
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const API_URL = "http://localhost:5000/api";
+        const token = localStorage.getItem("token");
+
+        const params = new URLSearchParams(window.location.search);
+        const assignmentId = params.get("id");
+
+        let submissions = [];
+        let selectedSubmissionId = null;
+        let totalMarks = 100;
+
+        const gradeModal = new bootstrap.Modal(
+            document.getElementById("gradeModal")
+        );
+
+        function escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>"']/g, char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[char]);
+        }
+
+        function formatDate(date) {
+            if (!date) return "Not available";
+
+            return new Date(date).toLocaleDateString("en-GB", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric"
+            });
+        }
+
+        function showMessage(message, type = "danger") {
+            document.getElementById("messageBox").innerHTML = `
+                <div class="alert alert-${type}">
+                    ${escapeHTML(message)}
+                </div>
+            `;
+        }
+
+        function logout() {
+            localStorage.removeItem("token");
+            localStorage.removeItem("user");
+        }
+
+        async function apiRequest(url, options = {}) {
+            const response = await fetch(`${API_URL}${url}`, {
+                ...options,
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                    ...(options.headers || {})
+                },
+                cache: "no-store"
+            });
+
+            const data = await response.json();
+
+            if (response.status === 401) {
+                localStorage.removeItem("token");
+                localStorage.removeItem("user");
+                window.location.href = "../login.html";
+                throw new Error("Session expired. Please login again.");
+            }
+
+            if (!response.ok) {
+                throw new Error(data.message || "Something went wrong.");
+            }
+
+            return data;
+        }
+
+        async function loadSubmissions() {
+            if (!token) {
+                window.location.href = "../login.html";
+                return;
+            }
+
+            if (!assignmentId) {
+                showMessage("Assignment ID is missing. Open this page from Manage Assignments.");
+                document.getElementById("submissionsList").innerHTML = "";
+                return;
+            }
+
+            try {
+                const data = await apiRequest(
+                    `/assignments/${assignmentId}/submissions`
+                );
+
+                submissions = data.submissions || [];
+                console.log("SUBMISSIONS API RESPONSE:", data);
+
+                const assignment = data.assignment;
+
+                if (assignment) {
+                    document.getElementById("assignmentTitle").textContent =
+                        assignment.title;
+
+                    totalMarks = Number(assignment.totalMarks) || 100;
+
+                    document.getElementById("assignmentDetails").textContent =
+                        `Due: ${formatDate(assignment.dueDate)} | Total Marks: ${totalMarks}`;
+                } else {
+                    document.getElementById("assignmentTitle").textContent =
+                        "Assignment Submissions";
+
+                    document.getElementById("assignmentDetails").textContent =
+                        "No student submissions received yet.";
+                }
+
+                renderSubmissions();
+
+            } catch (error) {
+                console.error("Load Submissions Error:", error);
+                showMessage(error.message);
+                document.getElementById("submissionsList").innerHTML = "";
+            }
+        }
+
+        function renderSubmissions() {
+            const list = document.getElementById("submissionsList");
+
+            const graded = submissions.filter(
+                item => item.status === "graded"
+            ).length;
+
+            document.getElementById("totalSubmissions").textContent =
+                submissions.length;
+
+            document.getElementById("gradedCount").textContent = graded;
+
+            document.getElementById("pendingCount").textContent =
+                submissions.length - graded;
+
+            if (submissions.length === 0) {
+                list.innerHTML = `
+                    <div class="submission-card text-center py-5">
+                        <i class="bi bi-inbox fs-1 text-muted"></i>
+                        <h5 class="mt-3">No Submissions Yet</h5>
+                        <p class="text-muted mb-0">
+                            Student submissions will appear here.
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = submissions.map(item => {
+                const student = item.student || {};
+                const isGraded = item.status === "graded";
+
+                return `
+                    <div class="submission-card">
+
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="student-icon">
+                                    <i class="bi bi-person"></i>
+                                </div>
+
+                                <div>
+                                    <div class="student-name">
+                                        ${escapeHTML(student.fullName || "Student")}
+                                    </div>
+
+                                    <div class="info-text">
+                                        ${escapeHTML(student.email || "")}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <span class="status ${isGraded ? "status-graded" : "status-submitted"}">
+                                ${isGraded ? "Graded" : "Pending Review"}
+                            </span>
+
+                        </div>
+
+                        <hr>
+
+                        <div class="info-text mb-2">
+                            <i class="bi bi-calendar-check"></i>
+                            Submitted: ${formatDate(item.submittedAt)}
+                        </div>
+
+                        <h6 class="fw-bold mt-3">Student Submission</h6>
+
+                        <div class="submission-text">
+                            ${escapeHTML(item.submissionText)}
+                        </div>
+
+                        ${
+                            isGraded
+                            ? `
+                                <div class="mt-3">
+                                    <h6 class="fw-bold">Result</h6>
+                                    <p class="mb-1">
+                                        Marks:
+                                        <strong>${escapeHTML(item.marksObtained)} / ${totalMarks}</strong>
+                                    </p>
+                                    <p class="info-text mb-0">
+                                        Feedback: ${escapeHTML(item.feedback || "No feedback provided.")}
+                                    </p>
+                                </div>
+                            `
+                            : ""
+                        }
+
+                        <button class="grade-btn mt-3"
+                            onclick="openGradeModal('${item._id}')">
+                            <i class="bi bi-pencil-square"></i>
+                            ${isGraded ? "Update Grade" : "Grade Assignment"}
+                        </button>
+
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function openGradeModal(id) {
+            const submission = submissions.find(
+                item => String(item._id) === String(id)
+            );
+
+            if (!submission) return;
+
+            selectedSubmissionId = id;
+
+            document.getElementById("gradeStudentName").textContent =
+                `Student: ${submission.student?.fullName || "Student"}`;
+
+            document.getElementById("maximumMarks").textContent =
+                `Maximum marks: ${totalMarks}`;
+
+            document.getElementById("marksObtained").max = totalMarks;
+
+            document.getElementById("marksObtained").value =
+                submission.marksObtained ?? "";
+
+            document.getElementById("feedback").value =
+                submission.feedback || "";
+
+            document.getElementById("gradeMessage").innerHTML = "";
+
+            document.getElementById("saveGradeBtn").disabled = false;
+            document.getElementById("saveGradeBtn").textContent = "Save Grade";
+
+            gradeModal.show();
+        }
+
+        async function saveGrade() {
+            const marks = document.getElementById("marksObtained").value;
+            const feedback = document.getElementById("feedback").value.trim();
+
+            const button = document.getElementById("saveGradeBtn");
+            const message = document.getElementById("gradeMessage");
+
+            if (marks === "" || !Number.isFinite(Number(marks))) {
+                message.innerHTML = `
+                    <div class="alert alert-warning">
+                        Please enter valid marks.
+                    </div>
+                `;
+                return;
+            }
+
+            const numericMarks = Number(marks);
+
+            if (numericMarks < 0 || numericMarks > totalMarks) {
+                message.innerHTML = `
+                    <div class="alert alert-warning">
+                        Marks must be between 0 and ${totalMarks}.
+                    </div>
+                `;
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent = "Saving...";
+
+            try {
+                await apiRequest(
+                    `/assignments/submission/${selectedSubmissionId}/grade`,
+                    {
+                        method: "PUT",
+                        body: JSON.stringify({
+                            marksObtained: numericMarks,
+                            feedback
+                        })
+                    }
+                );
+
+                message.innerHTML = `
+                    <div class="alert alert-success">
+                        Grade saved successfully!
+                    </div>
+                `;
+
+                await loadSubmissions();
+
+                setTimeout(() => {
+                    gradeModal.hide();
+                }, 900);
+
+            } catch (error) {
+                message.innerHTML = `
+                    <div class="alert alert-danger">
+                        ${escapeHTML(error.message)}
+                    </div>
+                `;
+
+                button.disabled = false;
+                button.textContent = "Save Grade";
+            }
+        }
+
+        loadSubmissions();
+    </script>
+
+</body>
+</html>
