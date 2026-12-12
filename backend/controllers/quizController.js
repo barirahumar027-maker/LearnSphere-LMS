@@ -1,17 +1,88 @@
 
+const mongoose = require("mongoose");
 const Quiz = require("../models/Quiz");
 const Course = require("../models/Course");
+const Enrollment = require("../models/Enrollment");
 const QuizResult = require("../models/QuizResult");
 
-// Create Quiz
+// Validate question data
+const validateQuestions = (questions) => {
+    if (!Array.isArray(questions) || questions.length === 0) {
+        return "At least one question is required.";
+    }
+
+    for (const question of questions) {
+        if (!question.questionText?.trim()) {
+            return "Every question must have question text.";
+        }
+
+        if (!Array.isArray(question.options) || question.options.length < 2) {
+            return "Every question must have at least two options.";
+        }
+
+        if (question.options.some(option => !String(option).trim())) {
+            return "Question options cannot be empty.";
+        }
+
+        if (
+            !Number.isInteger(question.correctAnswer) ||
+            question.correctAnswer < 0 ||
+            question.correctAnswer >= question.options.length
+        ) {
+            return "Invalid correct answer index.";
+        }
+
+        const marks = Number(question.marks ?? 1);
+
+        if (!Number.isFinite(marks) || marks <= 0) {
+            return "Question marks must be greater than zero.";
+        }
+    }
+
+    return null;
+};
+
+// Check quiz ownership
+const canManageQuiz = (quiz, req) => {
+    return (
+        req.userRole === "admin" ||
+        String(quiz.instructor) === String(req.userId)
+    );
+};
+
+// Check student enrollment
+const checkEnrollment = async (courseId, studentId) => {
+    return Enrollment.findOne({
+        course: courseId,
+        student: studentId
+    });
+};
+
+// CREATE QUIZ
 const createQuiz = async (req, res) => {
     try {
         const { title, description, course, questions } = req.body;
 
-        if (!title || !course || !Array.isArray(questions) || questions.length === 0) {
+        if (!title?.trim() || !course || !mongoose.isValidObjectId(course)) {
             return res.status(400).json({
                 success: false,
-                message: "Title, course and questions are required."
+                message: "Valid title and course are required."
+            });
+        }
+
+        if (!["instructor", "admin"].includes(req.userRole)) {
+            return res.status(403).json({
+                success: false,
+                message: "Only instructors and admins can create quizzes."
+            });
+        }
+
+        const validationError = validateQuestions(questions);
+
+        if (validationError) {
+            return res.status(400).json({
+                success: false,
+                message: validationError
             });
         }
 
@@ -26,7 +97,7 @@ const createQuiz = async (req, res) => {
 
         if (
             req.userRole === "instructor" &&
-            courseExists.instructor.toString() !== req.userId.toString()
+            String(courseExists.instructor) !== String(req.userId)
         ) {
             return res.status(403).json({
                 success: false,
@@ -35,67 +106,97 @@ const createQuiz = async (req, res) => {
         }
 
         const totalMarks = questions.reduce(
-            (total, question) => total + Number(question.marks || 1),
+            (total, question) => total + Number(question.marks ?? 1),
             0
         );
 
         const quiz = await Quiz.create({
-            title,
-            description,
+            title: title.trim(),
+            description: description || "",
             course,
-            instructor: req.userId,
+            instructor: courseExists.instructor,
             questions,
             totalMarks
         });
 
-        res.status(201).json({
+        return res.status(201).json({
             success: true,
             message: "Quiz created successfully!",
             quiz
         });
 
     } catch (error) {
-        res.status(500).json({
+        console.error("Create Quiz Error:", error);
+        return res.status(500).json({
             success: false,
-            message: error.message
+            message: "Unable to create quiz."
         });
     }
 };
 
-// Get Quizzes by Course
-// Students only receive published quizzes.
-// Correct answers are hidden.
+// GET QUIZZES BY COURSE
 const getQuizzesByCourse = async (req, res) => {
     try {
-        const filter = {
-            course: req.params.courseId
-        };
+        const { courseId } = req.params;
+
+        if (!mongoose.isValidObjectId(courseId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid course ID."
+            });
+        }
+
+        const filter = { course: courseId };
 
         if (req.userRole === "student") {
             filter.isPublished = true;
+
+            const enrollment = await checkEnrollment(courseId, req.userId);
+
+            if (!enrollment) {
+                return res.status(403).json({
+                    success: false,
+                    message: "Enroll in this course to access its quizzes."
+                });
+            }
         }
 
         const quizzes = await Quiz.find(filter)
             .select("-questions.correctAnswer")
             .sort({ createdAt: -1 });
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             totalQuizzes: quizzes.length,
             quizzes
         });
 
     } catch (error) {
-        res.status(500).json({
+        console.error("Get Quizzes Error:", error);
+        return res.status(500).json({
             success: false,
-            message: error.message
+            message: "Unable to retrieve quizzes."
         });
     }
 };
 
-// Get Single Quiz
+// GET SINGLE QUIZ
 const getQuizById = async (req, res) => {
     try {
+        if (!mongoose.isValidObjectId(req.params.id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid quiz ID."
+            });
+        }
+
+        if (req.userRole === "student") {
+            return res.status(403).json({
+                success: false,
+                message: "Use the quiz attempt endpoint."
+            });
+        }
+
         const quiz = await Quiz.findById(req.params.id);
 
         if (!quiz) {
@@ -105,33 +206,40 @@ const getQuizById = async (req, res) => {
             });
         }
 
-        if (req.userRole === "student") {
+        if (!canManageQuiz(quiz, req)) {
             return res.status(403).json({
                 success: false,
-                message: "Use the quiz attempt endpoint to access questions."
+                message: "You are not authorized to view this quiz."
             });
         }
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             quiz
         });
 
     } catch (error) {
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
-            message: error.message
+            message: "Unable to retrieve quiz."
         });
     }
 };
 
-// Get Quiz for Student Attempt
+// GET QUIZ FOR STUDENT ATTEMPT
 const getQuizForAttempt = async (req, res) => {
     try {
         if (req.userRole !== "student") {
             return res.status(403).json({
                 success: false,
                 message: "Only students can attempt quizzes."
+            });
+        }
+
+        if (!mongoose.isValidObjectId(req.params.id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid quiz ID."
             });
         }
 
@@ -144,6 +252,27 @@ const getQuizForAttempt = async (req, res) => {
             });
         }
 
+        const enrollment = await checkEnrollment(quiz.course, req.userId);
+
+        if (!enrollment) {
+            return res.status(403).json({
+                success: false,
+                message: "You must enroll in this course first."
+            });
+        }
+
+        const previousResult = await QuizResult.findOne({
+            quiz: quiz._id,
+            student: req.userId
+        });
+
+        if (previousResult) {
+            return res.status(409).json({
+                success: false,
+                message: "You have already attempted this quiz."
+            });
+        }
+
         const safeQuestions = quiz.questions.map((question, index) => ({
             questionIndex: index,
             questionText: question.questionText,
@@ -151,7 +280,7 @@ const getQuizForAttempt = async (req, res) => {
             marks: question.marks
         }));
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             quiz: {
                 _id: quiz._id,
@@ -163,16 +292,24 @@ const getQuizForAttempt = async (req, res) => {
         });
 
     } catch (error) {
-        res.status(500).json({
+        console.error("Quiz Attempt Error:", error);
+        return res.status(500).json({
             success: false,
-            message: error.message
+            message: "Unable to load quiz."
         });
     }
 };
 
-// Update Quiz
+// UPDATE QUIZ
 const updateQuiz = async (req, res) => {
     try {
+        if (!mongoose.isValidObjectId(req.params.id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid quiz ID."
+            });
+        }
+
         const quiz = await Quiz.findById(req.params.id);
 
         if (!quiz) {
@@ -182,44 +319,73 @@ const updateQuiz = async (req, res) => {
             });
         }
 
-        if (
-            quiz.instructor.toString() !== req.userId.toString() &&
-            req.userRole !== "admin"
-        ) {
+        if (!canManageQuiz(quiz, req)) {
             return res.status(403).json({
                 success: false,
                 message: "You are not authorized to update this quiz."
             });
         }
 
-        Object.assign(quiz, req.body);
+        const { title, description, questions } = req.body;
 
-        if (req.body.questions) {
-            quiz.totalMarks = req.body.questions.reduce(
-                (total, question) => total + Number(question.marks || 1),
+        if (title !== undefined) {
+            if (typeof title !== "string" || !title.trim()) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Valid quiz title is required."
+                });
+            }
+            quiz.title = title.trim();
+        }
+
+        if (description !== undefined) {
+            quiz.description = description;
+        }
+
+        if (questions !== undefined) {
+            const validationError = validateQuestions(questions);
+
+            if (validationError) {
+                return res.status(400).json({
+                    success: false,
+                    message: validationError
+                });
+            }
+
+            quiz.questions = questions;
+            quiz.totalMarks = questions.reduce(
+                (total, question) => total + Number(question.marks ?? 1),
                 0
             );
         }
 
         await quiz.save();
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             message: "Quiz updated successfully!",
             quiz
         });
 
     } catch (error) {
-        res.status(500).json({
+        console.error("Update Quiz Error:", error);
+        return res.status(500).json({
             success: false,
-            message: error.message
+            message: "Unable to update quiz."
         });
     }
 };
 
-// Delete Quiz
+// DELETE QUIZ
 const deleteQuiz = async (req, res) => {
     try {
+        if (!mongoose.isValidObjectId(req.params.id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid quiz ID."
+            });
+        }
+
         const quiz = await Quiz.findById(req.params.id);
 
         if (!quiz) {
@@ -229,34 +395,40 @@ const deleteQuiz = async (req, res) => {
             });
         }
 
-        if (
-            quiz.instructor.toString() !== req.userId.toString() &&
-            req.userRole !== "admin"
-        ) {
+        if (!canManageQuiz(quiz, req)) {
             return res.status(403).json({
                 success: false,
                 message: "You are not authorized to delete this quiz."
             });
         }
 
+        await QuizResult.deleteMany({ quiz: quiz._id });
         await quiz.deleteOne();
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
-            message: "Quiz deleted successfully!"
+            message: "Quiz and its results deleted successfully!"
         });
 
     } catch (error) {
-        res.status(500).json({
+        console.error("Delete Quiz Error:", error);
+        return res.status(500).json({
             success: false,
-            message: error.message
+            message: "Unable to delete quiz."
         });
     }
 };
 
-// Publish / Unpublish Quiz
+// PUBLISH / UNPUBLISH QUIZ
 const toggleQuizPublish = async (req, res) => {
     try {
+        if (!mongoose.isValidObjectId(req.params.id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid quiz ID."
+            });
+        }
+
         const quiz = await Quiz.findById(req.params.id);
 
         if (!quiz) {
@@ -266,10 +438,7 @@ const toggleQuizPublish = async (req, res) => {
             });
         }
 
-        if (
-            quiz.instructor.toString() !== req.userId.toString() &&
-            req.userRole !== "admin"
-        ) {
+        if (!canManageQuiz(quiz, req)) {
             return res.status(403).json({
                 success: false,
                 message: "You are not authorized to change this quiz."
@@ -279,7 +448,7 @@ const toggleQuizPublish = async (req, res) => {
         quiz.isPublished = !quiz.isPublished;
         await quiz.save();
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             message: quiz.isPublished
                 ? "Quiz published successfully!"
@@ -288,16 +457,15 @@ const toggleQuizPublish = async (req, res) => {
         });
 
     } catch (error) {
-        res.status(500).json({
+        console.error("Toggle Quiz Publish Error:", error);
+        return res.status(500).json({
             success: false,
-            message: error.message
+            message: "Unable to update quiz status."
         });
     }
 };
 
-
-
-// Get Student Quiz Results History
+// GET STUDENT QUIZ RESULTS
 const getMyQuizResults = async (req, res) => {
     try {
         if (req.userRole !== "student") {
@@ -310,41 +478,48 @@ const getMyQuizResults = async (req, res) => {
         const results = await QuizResult.find({
             student: req.userId
         })
-            .populate("quiz", "title description")
+            .populate("quiz", "title description course")
             .sort({ submittedAt: -1 });
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             totalResults: results.length,
             results
         });
 
     } catch (error) {
-        res.status(500).json({
+        console.error("Quiz Results Error:", error);
+        return res.status(500).json({
             success: false,
-            message: error.message
+            message: "Unable to retrieve quiz results."
         });
     }
 };
 
-
-// Submit Quiz
+// SUBMIT QUIZ
 const submitQuiz = async (req, res) => {
     try {
         const { answers } = req.body;
         const quizId = req.params.id;
 
-        if (!Array.isArray(answers)) {
-            return res.status(400).json({
-                success: false,
-                message: "Answers must be provided."
-            });
-        }
-
         if (req.userRole !== "student") {
             return res.status(403).json({
                 success: false,
-                message: "Only students can attempt quizzes."
+                message: "Only students can submit quizzes."
+            });
+        }
+
+        if (!mongoose.isValidObjectId(quizId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid quiz ID."
+            });
+        }
+
+        if (!Array.isArray(answers)) {
+            return res.status(400).json({
+                success: false,
+                message: "Answers must be provided as an array."
             });
         }
 
@@ -354,6 +529,27 @@ const submitQuiz = async (req, res) => {
             return res.status(404).json({
                 success: false,
                 message: "Published quiz not found."
+            });
+        }
+
+        const enrollment = await checkEnrollment(quiz.course, req.userId);
+
+        if (!enrollment) {
+            return res.status(403).json({
+                success: false,
+                message: "You must enroll in this course first."
+            });
+        }
+
+        const previousResult = await QuizResult.findOne({
+            quiz: quizId,
+            student: req.userId
+        });
+
+        if (previousResult) {
+            return res.status(409).json({
+                success: false,
+                message: "You have already submitted this quiz."
             });
         }
 
@@ -392,7 +588,7 @@ const submitQuiz = async (req, res) => {
                 submitted &&
                 Number(submitted.selectedAnswer) === question.correctAnswer
             ) {
-                score += Number(question.marks || 1);
+                score += Number(question.marks ?? 1);
             }
         });
 
@@ -410,7 +606,7 @@ const submitQuiz = async (req, res) => {
             percentage
         });
 
-        res.status(201).json({
+        return res.status(201).json({
             success: true,
             message: "Quiz submitted successfully!",
             result: {
@@ -421,9 +617,18 @@ const submitQuiz = async (req, res) => {
         });
 
     } catch (error) {
-        res.status(500).json({
+        console.error("Submit Quiz Error:", error);
+
+        if (error.code === 11000) {
+            return res.status(409).json({
+                success: false,
+                message: "Quiz has already been submitted."
+            });
+        }
+
+        return res.status(500).json({
             success: false,
-            message: error.message
+            message: "Unable to submit quiz."
         });
     }
 };

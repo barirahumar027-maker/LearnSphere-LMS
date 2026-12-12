@@ -289,57 +289,63 @@
 <body>
 
     <!-- SIDEBAR -->
-    <aside class="sidebar">
+  
+<!-- SIDEBAR -->
+<aside class="sidebar">
 
-        <div class="brand">Learn<span>Sphere.</span></div>
+    <div class="brand">Learn<span>Sphere.</span></div>
 
-        <small>MAIN MENU</small>
+    <small>MAIN MENU</small>
 
-        <a href="dashboard.html" class="active">
-            <i class="bi bi-grid"></i>
-            <span>Dashboard</span>
-        </a>
+    <a href="dashboard.html" class="active">
+        <i class="bi bi-grid"></i>
+        <span>Dashboard</span>
+    </a>
 
-        <a href="my-courses.html">
-            <i class="bi bi-book"></i>
-            <span>My Courses</span>
-        </a>
+    <a href="my-courses.html">
+        <i class="bi bi-book"></i>
+        <span>My Courses</span>
+    </a>
 
-        <a href="learning.html">
-            <i class="bi bi-play-circle"></i>
-            <span>My Learning</span>
-        </a>
+    <a href="learning.html">
+        <i class="bi bi-play-circle"></i>
+        <span>My Learning</span>
+    </a>
 
-        <a href="assignments.html">
-            <i class="bi bi-file-earmark-text"></i>
-            <span>Assignments</span>
-        </a>
+    <a href="assignments.html">
+        <i class="bi bi-file-earmark-text"></i>
+        <span>Assignments</span>
+    </a>
 
-        <a href="quizes.html">
-            <i class="bi bi-patch-question"></i>
-            <span>Quizzes</span>
-        </a>
+    <a href="quizzes.html">
+        <i class="bi bi-patch-question"></i>
+        <span>Quizzes</span>
+    </a>
 
-        <!-- NEW QUIZ RESULTS LINK -->
-        <a href="quiz-results.html">
-            <i class="bi bi-bar-chart-line"></i>
-            <span>Quiz Results</span>
-        </a>
+    <a href="quiz-results.html">
+        <i class="bi bi-bar-chart-line"></i>
+        <span>Quiz Results</span>
+    </a>
 
+    <a href="certificates.html">
+        <i class="bi bi-award"></i>
+        <span>My Certificates</span>
+    </a>
 
-        <a href="profile.html">
-            <i class="bi bi-person"></i>
-            <span>My Profile</span>
-        </a>
+    <a href="profile.html">
+        <i class="bi bi-person"></i>
+        <span>My Profile</span>
+    </a>
 
-        <small class="mt-5">ACCOUNT</small>
+    <small class="mt-5">ACCOUNT</small>
 
-        <a href="#" id="logoutBtn">
-            <i class="bi bi-box-arrow-right"></i>
-            <span>Logout</span>
-        </a>
+    <a href="#" id="logoutBtn">
+        <i class="bi bi-box-arrow-right"></i>
+        <span>Logout</span>
+    </a>
 
-    </aside>
+</aside>
+
 
     <!-- MAIN CONTENT -->
     <main class="main-content">
@@ -377,11 +383,9 @@
                 </div>
 
                 <div class="col-md-4">
-
                     <div class="welcome-icon">
                         <i class="bi bi-mortarboard"></i>
                     </div>
-
                 </div>
 
             </div>
@@ -394,7 +398,6 @@
         <div class="row g-4 mb-5">
 
             <div class="col-sm-6 col-xl-3">
-
                 <div class="stat-card">
 
                     <div class="stat-icon" style="background:#E9E4FF;color:#6256D9;">
@@ -402,15 +405,12 @@
                     </div>
 
                     <h3 id="totalCourses">0</h3>
-
                     <p>Enrolled Courses</p>
 
                 </div>
-
             </div>
 
             <div class="col-sm-6 col-xl-3">
-
                 <div class="stat-card">
 
                     <div class="stat-icon" style="background:#DDF4E6;color:#26965A;">
@@ -418,15 +418,12 @@
                     </div>
 
                     <h3 id="completedLessons">0</h3>
-
                     <p>Completed Lessons</p>
 
                 </div>
-
             </div>
 
             <div class="col-sm-6 col-xl-3">
-
                 <div class="stat-card">
 
                     <div class="stat-icon" style="background:#DDEEFF;color:#347AC0;">
@@ -434,15 +431,12 @@
                     </div>
 
                     <h3 id="learningHours">0h</h3>
-
                     <p>Learning Hours</p>
 
                 </div>
-
             </div>
 
             <div class="col-sm-6 col-xl-3">
-
                 <div class="stat-card">
 
                     <div class="stat-icon" style="background:#FFE2EA;color:#DC5680;">
@@ -450,11 +444,9 @@
                     </div>
 
                     <h3 id="totalCertificates">0</h3>
-
                     <p>Certificates</p>
 
                 </div>
-
             </div>
 
         </div>
@@ -544,6 +536,53 @@
             }
 
             return "bi-book";
+        }
+
+        // LOAD STUDENT CERTIFICATES
+        async function loadCertificates() {
+
+            const certificateCount =
+                document.getElementById("totalCertificates");
+
+            if (!token) {
+                certificateCount.textContent = "0";
+                return;
+            }
+
+            try {
+
+                const response = await fetch(
+                    `${API_URL}/certificates/my-certificates`,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`
+                        }
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.message || "Unable to load certificates"
+                    );
+                }
+
+                certificateCount.textContent =
+                    data.totalCertificates ??
+                    data.certificates?.length ??
+                    0;
+
+            } catch (error) {
+
+                console.error(
+                    "Certificate loading error:",
+                    error.message
+                );
+
+                certificateCount.textContent = "0";
+
+            }
         }
 
         // LOAD DASHBOARD DATA
@@ -673,9 +712,6 @@
 
                 document.getElementById("learningHours").textContent =
                     Math.round(totalLearningMinutes / 60 * 10) / 10 + "h";
-
-                // CERTIFICATES - MODULE NOT IMPLEMENTED YET
-                document.getElementById("totalCertificates").textContent = 0;
 
                 // DISPLAY COURSES
                 renderCourses(enrollments);
@@ -807,6 +843,7 @@
 
         // INITIALIZE DASHBOARD
         loadDashboard();
+        loadCertificates();
 
     </script>
 

@@ -144,16 +144,30 @@
         .primary-btn:hover { background: #393366; color: white; }
 
         .lesson-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            border: 1px solid #eeeef4;
-            border-radius: 12px;
-            padding: 17px;
-            margin-bottom: 12px;
-        }
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 15px;
+    border: 1px solid #eeeef4;
+    border-radius: 12px;
+    padding: 17px;
+    margin-bottom: 12px;
+    width: 100%;
+}
 
+.lesson-info {
+    width: 100%;
+}
+
+.lesson-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+.lesson-actions button {
+    margin: 3px;
+}
         .lesson-left {
             display: flex;
             align-items: center;
@@ -269,6 +283,29 @@
             .section-card { padding: 16px; }
             .section-title { align-items: flex-start; flex-direction: column; }
         }
+        .lesson-item {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 15px;
+}
+
+.lesson-video {
+    width: 100%;
+}
+
+.lesson-video iframe {
+    max-width: 100%;
+    border: none;
+    border-radius: 10px;
+}
+
+.lesson-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
     </style>
 </head>
 
@@ -283,11 +320,11 @@
         <i class="bi bi-grid"></i> Dashboard
     </a>
 
-    <a href="create-course.html">
+    <a href="createcourse.html">
         <i class="bi bi-plus-circle"></i> Create Course
     </a>
 
-    <a href="manage-course.html" class="active">
+    <a href="manage-courses.html" class="active">
         <i class="bi bi-collection-play"></i> My Courses
     </a>
 
@@ -313,7 +350,7 @@
         <div class="profile-icon"><i class="bi bi-person"></i></div>
     </div>
 
-    <a href="manage-course.html" class="back-link">
+    <a href="manage-courses.html" class="back-link">
         <i class="bi bi-arrow-left"></i> Back to My Courses
     </a>
 
@@ -423,6 +460,8 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
+
+
 <script>
     const API_URL = "http://localhost:5000/api";
     const token = localStorage.getItem("token");
@@ -445,7 +484,7 @@
 
     if (!courseId) {
         document.getElementById("courseInfo").innerHTML =
-            '<div class="text-danger">Course ID is missing. Please open this page from My Courses.</div>';
+            '<div class="text-danger">Course ID is missing.</div>';
 
         lessonsContainer.innerHTML =
             '<div class="empty-state">No course selected.</div>';
@@ -454,11 +493,18 @@
         loadLessons();
     }
 
+    // Load course information
     async function loadCourse() {
         try {
-            const response = await fetch(`${API_URL}/courses/${courseId}`, {
-                cache: "no-store"
-            });
+            const response = await fetch(
+                `${API_URL}/courses/${courseId}`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    },
+                    cache: "no-store"
+                }
+            );
 
             const data = await response.json();
 
@@ -470,23 +516,29 @@
 
             document.getElementById("courseInfo").innerHTML = `
                 <h5>${escapeHTML(course.title)}</h5>
-                <p>${escapeHTML(course.category)} · ${escapeHTML(course.level || "Beginner")}</p>
+                <p>
+                    ${escapeHTML(course.category || "")}
+                    · ${escapeHTML(course.level || "Beginner")}
+                </p>
             `;
 
         } catch (error) {
-            document.getElementById("courseInfo").innerHTML = `
-                <p class="text-danger">${escapeHTML(error.message)}</p>
-            `;
+            document.getElementById("courseInfo").innerHTML =
+                `<p class="text-danger">${escapeHTML(error.message)}</p>`;
         }
     }
 
+    // Load lessons
     async function loadLessons() {
         try {
+            lessonsContainer.innerHTML =
+                '<p class="text-muted">Loading lessons...</p>';
+
             const response = await fetch(
                 `${API_URL}/lessons/course/${courseId}`,
                 {
                     headers: {
-                        "Authorization": `Bearer ${token}`
+                        Authorization: `Bearer ${token}`
                     },
                     cache: "no-store"
                 }
@@ -507,11 +559,14 @@
 
         } catch (error) {
             lessonsContainer.innerHTML = `
-                <div class="alert alert-danger">${escapeHTML(error.message)}</div>
+                <div class="alert alert-danger">
+                    ${escapeHTML(error.message)}
+                </div>
             `;
         }
     }
 
+    // Display lessons
     function renderLessons() {
         if (lessonsList.length === 0) {
             lessonsContainer.innerHTML = `
@@ -528,7 +583,9 @@
             <div class="lesson-item">
 
                 <div class="lesson-left">
-                    <div class="lesson-number">${lesson.order}</div>
+                    <div class="lesson-number">
+                        ${Number(lesson.order) || 0}
+                    </div>
 
                     <div class="lesson-details">
                         <h6>${escapeHTML(lesson.title)}</h6>
@@ -540,39 +597,103 @@
                 </div>
 
                 <div class="lesson-right">
-
                     <span class="status ${lesson.isPublished ? "published" : "draft"}">
                         ${lesson.isPublished ? "Published" : "Draft"}
                     </span>
 
-                    <button class="action-btn edit-btn"
-                            onclick="openEditModal('${lesson._id}')">
+                    <button
+                        class="action-btn edit-btn"
+                        onclick="openEditModal('${lesson._id}')">
                         <i class="bi bi-pencil"></i> Edit
                     </button>
 
-                    <button class="action-btn publish-btn"
-                            onclick="toggleLessonPublish('${lesson._id}', ${!lesson.isPublished})">
+                    <button
+                        class="action-btn publish-btn"
+                        onclick="toggleLessonPublish('${lesson._id}', ${!lesson.isPublished})">
                         ${lesson.isPublished ? "Unpublish" : "Publish"}
                     </button>
 
-                    <button class="action-btn delete-btn"
-                            onclick="deleteLesson('${lesson._id}')">
+                    <button
+                        class="action-btn delete-btn"
+                        onclick="deleteLesson('${lesson._id}')">
                         <i class="bi bi-trash"></i>
                     </button>
-
                 </div>
+
+                <div class="lesson-video">
+                    ${getLessonVideoHTML(lesson.videoUrl)}
+                </div>
+
             </div>
         `).join("");
     }
 
+    // Display YouTube video
+    function getLessonVideoHTML(videoUrl) {
+        if (!videoUrl) {
+            return `<p class="text-muted">No video added.</p>`;
+        }
+
+        try {
+            const url = new URL(videoUrl.trim());
+
+            if (!["https:", "http:"].includes(url.protocol)) {
+                return "";
+            }
+
+            let videoId = "";
+
+            if (
+                ["youtube.com", "www.youtube.com", "m.youtube.com",
+                 "www.youtube-nocookie.com", "youtube-nocookie.com"]
+                    .includes(url.hostname)
+            ) {
+                if (url.pathname.startsWith("/embed/")) {
+                    videoId = url.pathname.split("/")[2] || "";
+                } else {
+                    videoId = url.searchParams.get("v") || "";
+                }
+            } else if (url.hostname === "youtu.be") {
+                videoId = url.pathname.split("/")[1] || "";
+            }
+
+            if (/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
+                return `
+                    <div class="mt-3 w-100">
+                        <iframe
+                            width="100%"
+                            height="315"
+                            src="https://www.youtube.com/embed/${videoId}"
+                            title="Lesson Video"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowfullscreen
+                            loading="lazy">
+                        </iframe>
+                    </div>
+                `;
+            }
+
+            return `
+                <p class="text-muted mt-2">
+                    Please enter a valid YouTube video URL.
+                </p>
+            `;
+
+        } catch {
+            return `<p class="text-danger">Invalid video URL.</p>`;
+        }
+    }
+
+    // Open create lesson modal
     function openCreateModal() {
         document.getElementById("lessonForm").reset();
+
         document.getElementById("lessonId").value = "";
         document.getElementById("lessonDuration").value = 0;
 
         document.getElementById("lessonOrder").value =
             lessonsList.length
-                ? Math.max(...lessonsList.map(item => Number(item.order))) + 1
+                ? Math.max(...lessonsList.map(item => Number(item.order) || 0)) + 1
                 : 1;
 
         document.getElementById("modalTitle").textContent = "Add New Lesson";
@@ -582,6 +703,7 @@
         lessonModal.show();
     }
 
+    // Open edit lesson modal
     function openEditModal(id) {
         const lesson = lessonsList.find(item => item._id === id);
 
@@ -602,88 +724,114 @@
         lessonModal.show();
     }
 
-    document.getElementById("lessonForm").addEventListener("submit", async function(e) {
-        e.preventDefault();
+    // Create or update lesson
+    document.getElementById("lessonForm").addEventListener(
+        "submit",
+        async function(e) {
+            e.preventDefault();
 
-        const id = document.getElementById("lessonId").value;
-        const title = document.getElementById("lessonTitle").value.trim();
-        const duration = Number(document.getElementById("lessonDuration").value);
-        const order = Number(document.getElementById("lessonOrder").value);
-        const button = document.getElementById("submitLessonBtn");
-        const formMessage = document.getElementById("formMessage");
+            const id = document.getElementById("lessonId").value;
+            const title = document.getElementById("lessonTitle").value.trim();
 
-        if (!title || !Number.isInteger(order) || order < 1 ||
-            !Number.isFinite(duration) || duration < 0) {
-            formMessage.innerHTML =
-                '<div class="alert alert-danger">Please enter valid lesson details and order.</div>';
-            return;
-        }
-
-        const lessonData = {
-            title,
-            description: document.getElementById("lessonDescription").value.trim(),
-            content: document.getElementById("lessonContent").value.trim(),
-            videoUrl: document.getElementById("videoUrl").value.trim(),
-            duration,
-            order
-        };
-
-        if (!id) {
-            lessonData.courseId = courseId;
-        }
-
-        button.disabled = true;
-        button.textContent = "Saving...";
-
-        try {
-            const response = await fetch(
-                id ? `${API_URL}/lessons/${id}` : `${API_URL}/lessons`,
-                {
-                    method: id ? "PUT" : "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "Authorization": `Bearer ${token}`
-                    },
-                    body: JSON.stringify(lessonData)
-                }
+            const duration = Number(
+                document.getElementById("lessonDuration").value
             );
 
-            const data = await response.json();
+            const order = Number(
+                document.getElementById("lessonOrder").value
+            );
 
-            if (!response.ok || !data.success) {
-                throw new Error(data.message || "Unable to save lesson.");
+            const button = document.getElementById("submitLessonBtn");
+            const formMessage = document.getElementById("formMessage");
+
+            if (
+                !title ||
+                !Number.isInteger(order) ||
+                order < 1 ||
+                !Number.isFinite(duration) ||
+                duration < 0
+            ) {
+                formMessage.innerHTML = `
+                    <div class="alert alert-danger">
+                        Please enter valid lesson details and order.
+                    </div>
+                `;
+                return;
             }
 
-            lessonModal.hide();
+            const lessonData = {
+                title,
+                description: document.getElementById("lessonDescription").value.trim(),
+                content: document.getElementById("lessonContent").value.trim(),
+                videoUrl: document.getElementById("videoUrl").value.trim(),
+                duration,
+                order
+            };
 
-            showMessage(
-                id ? "Lesson updated successfully!" : "Lesson created successfully!",
-                "success"
-            );
+            if (!id) {
+                lessonData.courseId = courseId;
+            }
 
-            await loadLessons();
+            button.disabled = true;
+            button.textContent = "Saving...";
 
-        } catch (error) {
-            formMessage.innerHTML = `
-                <div class="alert alert-danger">${escapeHTML(error.message)}</div>
-            `;
-        } finally {
-            button.disabled = false;
-            button.textContent = id ? "Save Changes" : "Create Lesson";
+            try {
+                const response = await fetch(
+                    id
+                        ? `${API_URL}/lessons/${id}`
+                        : `${API_URL}/lessons`,
+                    {
+                        method: id ? "PUT" : "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            Authorization: `Bearer ${token}`
+                        },
+                        body: JSON.stringify(lessonData)
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(data.message || "Unable to save lesson.");
+                }
+
+                lessonModal.hide();
+
+                showMessage(
+                    id ? "Lesson updated successfully!" : "Lesson created successfully!",
+                    "success"
+                );
+
+                await loadLessons();
+
+            } catch (error) {
+                formMessage.innerHTML = `
+                    <div class="alert alert-danger">
+                        ${escapeHTML(error.message)}
+                    </div>
+                `;
+            } finally {
+                button.disabled = false;
+                button.textContent = id ? "Save Changes" : "Create Lesson";
+            }
         }
-    });
+    );
 
+    // Publish or unpublish lesson
     async function toggleLessonPublish(id, publishStatus) {
         const action = publishStatus ? "publish" : "unpublish";
 
-        if (!confirm(`Are you sure you want to ${action} this lesson?`)) return;
+        if (!confirm(`Are you sure you want to ${action} this lesson?`)) {
+            return;
+        }
 
         try {
             const response = await fetch(`${API_URL}/lessons/${id}`, {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",
-                    "Authorization": `Bearer ${token}`
+                    Authorization: `Bearer ${token}`
                 },
                 body: JSON.stringify({
                     isPublished: publishStatus
@@ -697,6 +845,7 @@
             }
 
             showMessage(`Lesson ${action}ed successfully!`, "success");
+
             await loadLessons();
 
         } catch (error) {
@@ -704,14 +853,17 @@
         }
     }
 
+    // Delete lesson
     async function deleteLesson(id) {
-        if (!confirm("Are you sure you want to delete this lesson?")) return;
+        if (!confirm("Are you sure you want to delete this lesson?")) {
+            return;
+        }
 
         try {
             const response = await fetch(`${API_URL}/lessons/${id}`, {
                 method: "DELETE",
                 headers: {
-                    "Authorization": `Bearer ${token}`
+                    Authorization: `Bearer ${token}`
                 }
             });
 
@@ -722,6 +874,7 @@
             }
 
             showMessage("Lesson deleted successfully!", "success");
+
             await loadLessons();
 
         } catch (error) {
@@ -729,15 +882,21 @@
         }
     }
 
+    // Show notification
     function showMessage(message, type) {
         messageBox.innerHTML = `
             <div class="alert alert-${type} alert-dismissible fade show">
                 ${escapeHTML(message)}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+                </button>
             </div>
         `;
     }
 
+    // Escape HTML
     function escapeHTML(value) {
         return String(value ?? "").replace(/[&<>"']/g, char => ({
             "&": "&amp;",
@@ -748,11 +907,15 @@
         })[char]);
     }
 
+    // Logout
     function logout() {
         localStorage.removeItem("token");
         localStorage.removeItem("user");
+        window.location.href = "../login.html";
     }
 </script>
+
+
 
 </body>
 </html>

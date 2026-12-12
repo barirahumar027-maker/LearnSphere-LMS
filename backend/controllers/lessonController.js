@@ -39,7 +39,7 @@ const createLesson = async (req, res) => {
             !user ||
             (user.role !== "admin" &&
             (user.role !== "instructor" ||
-            course.instructor.toString() !== req.userId))
+            course.instructor.toString() !== req.userId.toString()))
         ) {
             return res.status(403).json({
                 success: false,
@@ -96,9 +96,9 @@ const getCourseLessons = async (req, res) => {
             });
         }
 
-        const isInstructor = course.instructor.toString() === req.userId;
+        const isInstructor =course.instructor.toString() === req.userId.toString();
         const isAdmin = user.role === "admin";
-
+        
         if (user.role === "student") {
             const enrollment = await Enrollment.findOne({
                 student: req.userId,
@@ -154,13 +154,17 @@ const updateLesson = async (req, res) => {
 
         const course = await Course.findById(lesson.course);
         const user = await User.findById(req.userId);
-
+        if (!course) {
+        return res.status(404).json({
+        success: false,
+        message: "Course not found."
+    });
+}
         if (
-            !course ||
             !user ||
             (user.role !== "admin" &&
-            (user.role !== "instructor" ||
-            course.instructor.toString() !== req.userId))
+                (user.role !== "instructor" ||
+                 course.instructor.toString() !== req.userId.toString()))
         ) {
             return res.status(403).json({
                 success: false,
@@ -222,7 +226,7 @@ const deleteLesson = async (req, res) => {
             !user ||
             (user.role !== "admin" &&
             (user.role !== "instructor" ||
-            course.instructor.toString() !== req.userId))
+           course.instructor.toString() !== req.userId.toString()))
         ) {
             return res.status(403).json({
                 success: false,

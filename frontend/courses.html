@@ -259,11 +259,17 @@ async function loadCourses() {
                             </span>
                         </div>
 
-                        <button
-                            class="enroll-btn"
-                            onclick="enrollCourse('${course._id}', this)">
-                            Enroll Now
-                        </button>
+                       <a
+                       href="course-details.html?id=${encodeURIComponent(course._id)}"
+                       class="btn btn-outline-primary w-100 mb-2">
+                       <i class="bi bi-eye"></i> View Details
+                      </a>
+
+                     <button
+                     class="enroll-btn"
+                     onclick="enrollCourse('${course._id}', this)">
+                     Enroll Now
+                     </button>
                     </div>
 
                 </div>

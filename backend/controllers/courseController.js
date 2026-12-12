@@ -144,6 +144,7 @@ const getCourseById = async (req, res) => {
 };
 
 // UPDATE COURSE
+
 const updateCourse = async (req, res) => {
     try {
         const course = await Course.findById(req.params.id);
@@ -159,8 +160,10 @@ const updateCourse = async (req, res) => {
 
         if (
             !user ||
-            (user.role !== "admin" &&
-             course.instructor.toString() !== req.userId)
+            (
+                user.role !== "admin" &&
+                String(course.instructor) !== String(req.userId)
+            )
         ) {
             return res.status(403).json({
                 success: false,
@@ -202,7 +205,9 @@ const updateCourse = async (req, res) => {
     }
 };
 
+
 // DELETE COURSE
+
 const deleteCourse = async (req, res) => {
     try {
         const course = await Course.findById(req.params.id);
@@ -218,8 +223,10 @@ const deleteCourse = async (req, res) => {
 
         if (
             !user ||
-            (user.role !== "admin" &&
-             course.instructor.toString() !== req.userId)
+            (
+                user.role !== "admin" &&
+                String(course.instructor) !== String(req.userId)
+            )
         ) {
             return res.status(403).json({
                 success: false,
@@ -243,6 +250,7 @@ const deleteCourse = async (req, res) => {
         });
     }
 };
+
 
 // EXPORT ALL CONTROLLERS
 module.exports = {

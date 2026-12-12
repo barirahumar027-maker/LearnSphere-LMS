@@ -87,7 +87,10 @@ const updateUserStatus = async (req, res) => {
 
         const targetUser = await User.findById(req.params.id);
 
-        if (!targetUser || targetUser.role === "admin") {
+              if (
+                  !targetUser ||
+                  !["student", "instructor"].includes(targetUser.role)
+             ) {
             return res.status(404).json({
                 success: false,
                 message: "Student or instructor not found"

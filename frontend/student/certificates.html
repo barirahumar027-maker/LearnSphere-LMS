@@ -1,0 +1,509 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Certificates | LearnSphere</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #0D47A1;
+            --mint: #B1D3B9;
+            --cream: #F2EFE7;
+            --teal: #3BC1A8;
+            --navy: #142B4A;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: #F5F7FA;
+            color: var(--navy);
+        }
+
+        .navbar {
+            background: white;
+            padding: 17px 7%;
+            box-shadow: 0 3px 20px rgba(0,0,0,.04);
+        }
+
+        .navbar-brand {
+            font-size: 25px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .navbar-brand span {
+            color: var(--teal);
+        }
+
+        .back-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .hero {
+            padding: 65px 7% 45px;
+            background: linear-gradient(120deg, #EAF3FA, #F2EFE7);
+        }
+
+        .hero h1 {
+            font-size: clamp(30px, 5vw, 45px);
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .hero p {
+            color: #68778A;
+            font-size: 16px;
+        }
+
+        .certificate-count {
+            background: white;
+            border-radius: 18px;
+            padding: 20px 28px;
+            box-shadow: 0 8px 25px rgba(0,0,0,.05);
+            display: inline-block;
+            margin-top: 15px;
+        }
+
+        .certificate-count h2 {
+            color: var(--primary);
+            font-weight: 800;
+            margin: 0;
+        }
+
+        .main-content {
+            padding: 45px 7% 80px;
+            min-height: 55vh;
+        }
+
+        .section-heading {
+            font-weight: 800;
+            margin-bottom: 25px;
+        }
+
+        .certificate-card {
+            background: white;
+            border-radius: 22px;
+            padding: 25px;
+            height: 100%;
+            box-shadow: 0 8px 30px rgba(25,50,80,.06);
+            transition: .35s ease;
+            animation: fadeUp .7s ease both;
+        }
+
+        .certificate-card:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 16px 35px rgba(25,50,80,.12);
+        }
+
+        .certificate-preview {
+            min-height: 220px;
+            border: 2px solid #D8C48D;
+            border-radius: 14px;
+            padding: 20px 14px;
+            text-align: center;
+            background: linear-gradient(135deg, #FFFEF8, #F4F0DF);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .certificate-preview::before {
+            content: "";
+            position: absolute;
+            inset: 8px;
+            border: 1px solid #D8C48D;
+            pointer-events: none;
+        }
+
+        .certificate-icon {
+            font-size: 35px;
+            color: #C29A36;
+            margin-bottom: 8px;
+        }
+
+        .certificate-preview h3 {
+            font-size: 21px;
+            font-weight: 800;
+            color: #17345B;
+            letter-spacing: 2px;
+        }
+
+        .certificate-preview p {
+            font-size: 12px;
+            color: #78808B;
+            margin: 7px 0;
+        }
+
+        .course-name {
+            color: var(--primary);
+            font-size: 17px;
+            font-weight: 700;
+            margin: 12px 0;
+        }
+
+        .certificate-info {
+            padding: 17px 0;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 7px 0;
+            font-size: 13px;
+        }
+
+        .info-row span:first-child {
+            color: #8993A2;
+        }
+
+        .info-row strong {
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .btn-view {
+            background: var(--primary);
+            color: white;
+            border-radius: 10px;
+            padding: 11px 15px;
+            border: none;
+            width: 100%;
+            font-weight: 600;
+            transition: .3s;
+        }
+
+        .btn-view:hover {
+            background: #083477;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 65px 20px;
+            background: white;
+            border-radius: 20px;
+        }
+
+        .empty-state i {
+            font-size: 55px;
+            color: var(--mint);
+        }
+
+        .empty-state h3 {
+            font-weight: 800;
+            margin-top: 15px;
+        }
+
+        .message {
+            text-align: center;
+            padding: 30px;
+            color: #68778A;
+        }
+
+        footer {
+            background: var(--navy);
+            color: white;
+            padding: 22px;
+            text-align: center;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(25px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+
+            #printArea, #printArea * {
+                visibility: visible;
+            }
+
+            #printArea {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                padding: 25px;
+            }
+
+            .print-certificate {
+                border: 5px double #C29A36;
+                padding: 65px 30px;
+                text-align: center;
+                background: #FFFEF8;
+                color: #17345B;
+                min-height: 90vh;
+            }
+
+            .print-certificate h1 {
+                font-size: 38px;
+                margin: 25px 0;
+            }
+
+            .print-certificate h2 {
+                font-size: 27px;
+                margin: 25px 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="../index.html">
+            Learn<span>Sphere.</span>
+        </a>
+
+        <a href="dashboard.html" class="back-link">
+            <i class="bi bi-arrow-left"></i> Dashboard
+        </a>
+    </div>
+</nav>
+
+<section class="hero">
+    <div class="container-fluid">
+        <h1>My Certificates <i class="bi bi-award"></i></h1>
+        <p>Your achievements deserve to be celebrated. View your earned certificates here.</p>
+
+        <div class="certificate-count">
+            <h2 id="totalCertificates">0</h2>
+            <small>Certificates Earned</small>
+        </div>
+    </div>
+</section>
+
+<main class="main-content">
+    <div class="container-fluid">
+
+        <h3 class="section-heading">Your Achievements</h3>
+
+        <div id="certificateContainer" class="row g-4">
+            <div class="col-12 message">
+                <div class="spinner-border text-primary"></div>
+                <p class="mt-3">Loading your certificates...</p>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<footer>
+    © 2026 LearnSphere LMS. Keep Learning, Keep Growing.
+</footer>
+
+<div id="printArea" style="display:none;"></div>
+
+<script>
+    const API_URL = "http://localhost:5000/api";
+
+    const token = localStorage.getItem("token");
+
+    const container = document.getElementById("certificateContainer");
+
+    function formatDate(date) {
+        return new Date(date).toLocaleDateString("en-US", {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    async function loadCertificates() {
+        if (!token) {
+            window.location.href = "../login.html";
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                `${API_URL}/certificates/my-certificates`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Unable to load certificates.");
+            }
+
+            const certificates = data.certificates || [];
+
+            document.getElementById("totalCertificates").textContent =
+                data.totalCertificates ?? certificates.length;
+
+            if (certificates.length === 0) {
+                container.innerHTML = `
+                    <div class="col-12">
+                        <div class="empty-state">
+                            <i class="bi bi-award"></i>
+                            <h3>No Certificates Yet</h3>
+                            <p class="text-muted">
+                                Complete a course to earn your first certificate!
+                            </p>
+                            <a href="my-courses.html" class="btn btn-view mt-2"
+                               style="max-width:220px; display:inline-block;">
+                                Explore My Courses
+                            </a>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = certificates.map((certificate, index) => `
+                <div class="col-lg-4 col-md-6">
+                    <div class="certificate-card" style="animation-delay:${index * 0.12}s">
+
+                        <div class="certificate-preview">
+                            <div class="certificate-icon">
+                                <i class="bi bi-award-fill"></i>
+                            </div>
+                            <p>LEARNSPHERE LMS PRESENTS</p>
+                            <h3>CERTIFICATE</h3>
+                            <p>OF COURSE COMPLETION</p>
+                            <div class="course-name">
+                                ${escapeHTML(certificate.course?.title || "Completed Course")}
+                            </div>
+                            <p>Successfully Completed</p>
+                        </div>
+
+                        <div class="certificate-info">
+                            <div class="info-row">
+                                <span>Certificate No.</span>
+                                <strong>${escapeHTML(certificate.certificateNumber)}</strong>
+                            </div>
+
+                            <div class="info-row">
+                                <span>Instructor</span>
+                                <strong>${escapeHTML(certificate.instructor?.fullName || "LearnSphere Instructor")}</strong>
+                            </div>
+
+                            <div class="info-row">
+                                <span>Issue Date</span>
+                                <strong>${escapeHTML(formatDate(certificate.issueDate))}</strong>
+                            </div>
+                        </div>
+
+                        <button class="btn-view"
+                            onclick="printCertificate('${escapeHTML(certificate._id)}')">
+                            <i class="bi bi-printer"></i> Print Certificate
+                        </button>
+
+                    </div>
+                </div>
+            `).join("");
+
+            window.myCertificates = certificates;
+
+        } catch (error) {
+            console.error("Certificate Error:", error);
+
+            container.innerHTML = `
+                <div class="col-12">
+                    <div class="empty-state">
+                        <i class="bi bi-exclamation-circle"></i>
+                        <h3>Unable to Load Certificates</h3>
+                        <p class="text-muted">${escapeHTML(error.message)}</p>
+                        <button class="btn-view mt-2" onclick="loadCertificates()"
+                            style="max-width:180px;">
+                            Try Again
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+    }
+
+    function printCertificate(id) {
+        const certificate = (window.myCertificates || []).find(
+            item => item._id === id
+        );
+
+        if (!certificate) return;
+
+        const student = JSON.parse(localStorage.getItem("user") || "{}");
+
+        const printArea = document.getElementById("printArea");
+
+        printArea.style.display = "block";
+
+        printArea.innerHTML = `
+            <div class="print-certificate">
+                <div style="font-size:55px;color:#C29A36;">✦</div>
+
+                <p style="letter-spacing:4px;">LEARNSPHERE LMS</p>
+
+                <h1>CERTIFICATE OF COMPLETION</h1>
+
+                <p>This certificate is proudly presented to</p>
+
+                <h2>${escapeHTML(student.fullName || "Student")}</h2>
+
+                <p>For successfully completing the course</p>
+
+                <h2>${escapeHTML(certificate.course?.title || "Online Course")}</h2>
+
+                <p>Instructor: ${escapeHTML(certificate.instructor?.fullName || "LearnSphere Instructor")}</p>
+
+                <p>Issue Date: ${escapeHTML(formatDate(certificate.issueDate))}</p>
+
+                <p>Certificate Number: ${escapeHTML(certificate.certificateNumber)}</p>
+
+                <div style="margin-top:65px;">
+                    <p>________________________</p>
+                    <p>LearnSphere LMS</p>
+                </div>
+            </div>
+        `;
+
+         window.addEventListener("afterprint", function () {
+         printArea.style.display = "none";
+         }, { once: true });
+
+         window.print();
+    }
+
+    loadCertificates();
+</script>
+
+</body>
+</html>

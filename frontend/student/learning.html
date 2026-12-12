@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -96,6 +95,7 @@
             display: flex;
             align-items: center;
             gap: 14px;
+            min-width: 0;
         }
 
         .lesson-icon {
@@ -120,18 +120,44 @@
             color: #85859b;
         }
 
-        .play-btn {
-            background: #6256d9;
-            color: white;
+        .lesson-actions {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .play-btn,
+        .complete-btn {
             border: none;
             border-radius: 8px;
-            padding: 8px 14px;
+            padding: 8px 13px;
             font-size: 13px;
             white-space: nowrap;
         }
 
+        .play-btn {
+            background: #6256d9;
+            color: white;
+        }
+
         .play-btn:hover {
             background: #4940b5;
+            color: white;
+        }
+
+        .complete-btn {
+            background: #e5f7ed;
+            color: #198754;
+        }
+
+        .complete-btn:hover {
+            background: #d1f0df;
+        }
+
+        .complete-btn:disabled {
+            opacity: 1;
+            cursor: default;
         }
 
         .video-placeholder {
@@ -191,18 +217,31 @@
                 margin-left: 0;
                 padding: 22px;
             }
+
+            .lesson-item {
+                align-items: flex-start;
+            }
+        }
+
+        @media(max-width: 480px) {
+            .lesson-item {
+                flex-direction: column;
+            }
+
+            .lesson-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
         }
     </style>
 </head>
 
 <body>
 
-    <!-- SIDEBAR -->
     <aside class="sidebar">
         <div class="brand">Learn<span>Sphere</span></div>
 
         <nav class="nav flex-column">
-
             <a href="dashboard.html" class="nav-link">
                 <i class="bi bi-grid"></i> Dashboard
             </a>
@@ -219,7 +258,7 @@
                 <i class="bi bi-journal-check"></i> Assignments
             </a>
 
-            <a href="quizes.html" class="nav-link">
+            <a href="quizzes.html" class="nav-link">
                 <i class="bi bi-patch-question"></i> Quizzes
             </a>
 
@@ -230,11 +269,9 @@
             <a href="../index.html" class="nav-link mt-4" onclick="logout()">
                 <i class="bi bi-box-arrow-left"></i> Logout
             </a>
-
         </nav>
     </aside>
 
-    <!-- MAIN CONTENT -->
     <main class="main-content">
 
         <div class="mb-4">
@@ -246,9 +283,7 @@
 
         <div class="row g-4">
 
-            <!-- LEFT SIDE -->
             <div class="col-lg-7">
-
                 <div class="content-card">
 
                     <h5 class="fw-bold mb-3">Select Your Course</h5>
@@ -258,15 +293,11 @@
                     </select>
 
                     <div class="video-placeholder">
-
                         <i class="bi bi-play-circle"></i>
-
                         <h4 id="videoTitle">My Learning</h4>
-
                         <p class="mb-0" id="videoMessage">
                             Select a lesson to start learning.
                         </p>
-
                     </div>
 
                     <div class="d-flex justify-content-between mt-4 mb-2">
@@ -275,47 +306,34 @@
                     </div>
 
                     <div class="progress">
-                        <div
-                            class="progress-bar"
-                            id="progressBar"
-                            style="width: 0%">
-                        </div>
+                        <div class="progress-bar" id="progressBar" style="width: 0%"></div>
                     </div>
 
                 </div>
-
             </div>
 
-            <!-- RIGHT SIDE -->
             <div class="col-lg-5">
-
                 <div class="content-card">
 
                     <h5 class="fw-bold mb-3">Course Lessons</h5>
 
                     <div id="lessonList">
-                        <div class="empty-message">
-                            Loading lessons...
-                        </div>
+                        <div class="empty-message">Loading lessons...</div>
                     </div>
 
                 </div>
-
             </div>
 
         </div>
-
     </main>
 
-    <!-- JAVASCRIPT -->
     <script>
-
         const API_URL = "http://localhost:5000/api";
-
         const token = localStorage.getItem("token");
 
         let enrolledCourses = [];
         let currentLessons = [];
+        let selectedLessonId = null;
 
         let completedLessons = JSON.parse(
             localStorage.getItem("completedLessons") || "{}"
@@ -324,7 +342,6 @@
         const courseSelect = document.getElementById("courseSelect");
         const lessonList = document.getElementById("lessonList");
 
-        // ESCAPE HTML
         function escapeHTML(value) {
             return String(value ?? "").replace(/[&<>"']/g, char => ({
                 "&": "&amp;",
@@ -335,7 +352,6 @@
             })[char]);
         }
 
-        // LOAD ENROLLED COURSES
         async function loadMyCourses() {
 
             if (!token) {
@@ -349,7 +365,6 @@
             }
 
             try {
-
                 const response = await fetch(
                     `${API_URL}/enrollments/my-courses`,
                     {
@@ -362,9 +377,7 @@
                 const data = await response.json();
 
                 if (!response.ok || !data.success) {
-                    throw new Error(
-                        data.message || "Unable to load courses"
-                    );
+                    throw new Error(data.message || "Unable to load courses");
                 }
 
                 enrolledCourses = (data.enrollments || []).filter(
@@ -372,7 +385,6 @@
                 );
 
                 if (enrolledCourses.length === 0) {
-
                     courseSelect.innerHTML =
                         '<option value="">No enrolled courses</option>';
 
@@ -383,7 +395,7 @@
                 }
 
                 courseSelect.innerHTML = enrolledCourses.map(enrollment => `
-                    <option value="${enrollment._id}">
+                    <option value="${escapeHTML(enrollment._id)}">
                         ${escapeHTML(enrollment.course.title)}
                     </option>
                 `).join("");
@@ -391,17 +403,14 @@
                 await loadCourseLessons();
 
             } catch (error) {
-
                 courseSelect.innerHTML =
                     '<option value="">Unable to load courses</option>';
 
                 lessonList.innerHTML =
                     `<div class="empty-message">${escapeHTML(error.message)}</div>`;
-
             }
         }
 
-        // LOAD LESSONS FOR SELECTED COURSE
         async function loadCourseLessons() {
 
             const enrollment = enrolledCourses.find(
@@ -412,21 +421,19 @@
 
             const course = enrollment.course;
 
-            document.getElementById("videoTitle").textContent =
-                course.title;
+            selectedLessonId = null;
+            currentLessons = [];
 
+            document.getElementById("videoTitle").textContent = course.title;
             document.getElementById("videoMessage").textContent =
                 "Select a lesson to start learning.";
 
             lessonList.innerHTML =
                 '<div class="empty-message">Loading lessons...</div>';
 
-            currentLessons = [];
-
             updateProgress();
 
             try {
-
                 const response = await fetch(
                     `${API_URL}/lessons/course/${course._id}`,
                     {
@@ -439,9 +446,7 @@
                 const data = await response.json();
 
                 if (!response.ok || !data.success) {
-                    throw new Error(
-                        data.message || "Unable to load lessons"
-                    );
+                    throw new Error(data.message || "Unable to load lessons");
                 }
 
                 currentLessons = data.lessons || [];
@@ -449,23 +454,18 @@
                 renderLessons();
 
             } catch (error) {
-
                 lessonList.innerHTML =
                     `<div class="empty-message">${escapeHTML(error.message)}</div>`;
-
             }
         }
 
-        // DISPLAY LESSONS
         function renderLessons() {
 
             if (currentLessons.length === 0) {
-
                 lessonList.innerHTML =
                     '<div class="empty-message">No published lessons available yet.</div>';
 
                 updateProgress();
-
                 return;
             }
 
@@ -477,7 +477,6 @@
                     <div class="lesson-item">
 
                         <div class="lesson-left">
-
                             <div class="lesson-icon">
                                 <i class="bi ${
                                     isCompleted
@@ -495,27 +494,37 @@
                                     ${Number(lesson.duration) || 0} min
                                 </div>
                             </div>
-
                         </div>
 
-                        <button
-                            class="play-btn"
-                            onclick="completeLesson('${lesson._id}')">
+                        <div class="lesson-actions">
 
-                            ${isCompleted ? "Completed" : "Start"}
+                            <button
+                                class="play-btn"
+                                onclick="startLesson('${lesson._id}')">
+                                <i class="bi bi-play-fill"></i> Start
+                            </button>
 
-                        </button>
+                            <button
+                                class="complete-btn"
+                                onclick="completeLesson('${lesson._id}')"
+                                ${isCompleted ? "disabled" : ""}>
+                                ${
+                                    isCompleted
+                                    ? '<i class="bi bi-check-circle-fill"></i> Completed'
+                                    : 'Mark Complete'
+                                }
+                            </button>
 
+                        </div>
                     </div>
                 `;
-
             }).join("");
 
             updateProgress();
         }
 
-        // COMPLETE LESSON
-        async function completeLesson(lessonId) {
+        // OPEN LESSON WITHOUT COMPLETING IT
+        function startLesson(lessonId) {
 
             const lesson = currentLessons.find(
                 item => item._id === lessonId
@@ -523,6 +532,32 @@
 
             if (!lesson) return;
 
+            selectedLessonId = lessonId;
+
+            document.getElementById("videoTitle").textContent =
+                lesson.title;
+
+            document.getElementById("videoMessage").textContent =
+                lesson.description ||
+                "This lesson has been selected. Video content is not available yet.";
+        }
+
+        // MARK LESSON AS COMPLETED
+        async function completeLesson(lessonId) {
+
+            const lesson = currentLessons.find(
+                item => item._id === lessonId
+            );
+
+            if (!lesson || completedLessons[lessonId]) return;
+
+            const enrollment = enrolledCourses.find(
+                item => item._id === courseSelect.value
+            );
+
+            if (!enrollment) return;
+
+            // Save completion locally
             completedLessons[lessonId] = true;
 
             localStorage.setItem(
@@ -530,21 +565,7 @@
                 JSON.stringify(completedLessons)
             );
 
-            document.getElementById("videoTitle").textContent =
-                lesson.title;
-
-            document.getElementById("videoMessage").textContent =
-                lesson.description ||
-                "You have selected this lesson. Video content is not available yet.";
-
             renderLessons();
-
-            // UPDATE COURSE PROGRESS IN BACKEND
-            const enrollment = enrolledCourses.find(
-                item => item._id === courseSelect.value
-            );
-
-            if (!enrollment || currentLessons.length === 0) return;
 
             const completedCount = currentLessons.filter(
                 item => completedLessons[item._id]
@@ -555,17 +576,14 @@
             );
 
             try {
-
                 const response = await fetch(
                     `${API_URL}/enrollments/${enrollment._id}/progress`,
                     {
                         method: "PUT",
-
                         headers: {
                             "Content-Type": "application/json",
                             Authorization: `Bearer ${token}`
                         },
-
                         body: JSON.stringify({ progress })
                     }
                 );
@@ -573,24 +591,36 @@
                 const data = await response.json();
 
                 if (!response.ok || !data.success) {
-                    throw new Error(
-                        data.message || "Progress update failed"
-                    );
+                    throw new Error(data.message || "Progress update failed");
                 }
 
                 enrollment.progress = progress;
 
+                document.getElementById("videoTitle").textContent =
+                    lesson.title;
+
+                document.getElementById("videoMessage").textContent =
+                    "Lesson marked as completed successfully!";
+
             } catch (error) {
 
-                console.error(
-                    "Progress update error:",
-                    error.message
+                // Roll back local completion if backend update fails
+                delete completedLessons[lessonId];
+
+                localStorage.setItem(
+                    "completedLessons",
+                    JSON.stringify(completedLessons)
                 );
 
+                renderLessons();
+
+                document.getElementById("videoMessage").textContent =
+                    "Unable to save progress. Please try again.";
+
+                console.error("Progress update error:", error.message);
             }
         }
 
-        // UPDATE PROGRESS BAR
         function updateProgress() {
 
             const total = currentLessons.length;
@@ -610,23 +640,14 @@
                 percentage + "%";
         }
 
-        // COURSE CHANGE
-        courseSelect.addEventListener(
-            "change",
-            loadCourseLessons
-        );
+        courseSelect.addEventListener("change", loadCourseLessons);
 
-        // LOGOUT
         function logout() {
-
             localStorage.removeItem("token");
             localStorage.removeItem("user");
-
         }
 
-        // INITIALIZE PAGE
         loadMyCourses();
-
     </script>
 
 </body>

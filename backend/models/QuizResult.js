@@ -46,4 +46,10 @@ const quizResultSchema = new mongoose.Schema(
     { timestamps: true }
 );
 
+// One submission per student per quiz
+quizResultSchema.index(
+    { quiz: 1, student: 1 },
+    { unique: true }
+);
+
 module.exports = mongoose.model("QuizResult", quizResultSchema);
